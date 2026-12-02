@@ -21,6 +21,7 @@ export type Database = {
           token: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -43,6 +44,7 @@ export type Database = {
           mark_type: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -70,6 +72,7 @@ export type Database = {
           payment_delay: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           archived?: boolean
           color?: string
@@ -100,6 +103,7 @@ export type Database = {
           month: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           hospital_id: string
@@ -132,6 +136,7 @@ export type Database = {
           month: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount?: number
           created_at?: string
@@ -155,16 +160,19 @@ export type Database = {
           created_at: string
           has_variable: boolean
           hospital_id: string | null
+          hours: number | null
           id: string
           name: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           archived?: boolean
           base_amount?: number
           created_at?: string
           has_variable?: boolean
           hospital_id?: string | null
+          hours?: number | null
           id?: string
           name: string
           user_id: string
@@ -175,6 +183,7 @@ export type Database = {
           created_at?: string
           has_variable?: boolean
           hospital_id?: string | null
+          hours?: number | null
           id?: string
           name?: string
           user_id?: string
@@ -193,6 +202,7 @@ export type Database = {
         Row: {
           base_amount: number
           created_at: string
+          end_time: string | null
           hospital_id: string
           id: string
           is_pending: boolean
@@ -200,12 +210,15 @@ export type Database = {
           shift_date: string
           shift_period: string | null
           shift_type_id: string
+          start_time: string | null
           user_id: string
           variable_amount: number
         }
+        ComputedFields: never
         Insert: {
           base_amount?: number
           created_at?: string
+          end_time?: string | null
           hospital_id: string
           id?: string
           is_pending?: boolean
@@ -213,12 +226,14 @@ export type Database = {
           shift_date: string
           shift_period?: string | null
           shift_type_id: string
+          start_time?: string | null
           user_id: string
           variable_amount?: number
         }
         Update: {
           base_amount?: number
           created_at?: string
+          end_time?: string | null
           hospital_id?: string
           id?: string
           is_pending?: boolean
@@ -226,6 +241,7 @@ export type Database = {
           shift_date?: string
           shift_period?: string | null
           shift_type_id?: string
+          start_time?: string | null
           user_id?: string
           variable_amount?: number
         }

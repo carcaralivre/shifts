@@ -1,4 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { defaultTimes, endsNextDay, type TimeRange } from "@/lib/shift-time";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   addMonths,
@@ -956,10 +957,14 @@ function ShiftDialog({
   const [dates, setDates] = useState([shift?.shift_date ?? format(new Date(), "yyyy-MM-dd")]);
   const [shiftPeriod, setShiftPeriod] = useState<ShiftPeriod | null>(shift?.shift_period ?? null);
   const [pending, setPending] = useState(shift?.is_pending ?? false);
+  const [customTimes, setCustomTimes] = useState<TimeRange | null>(
+    shift?.start_time && shift.end_time ? { start: shift.start_time, end: shift.end_time } : null,
+  );
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   useEffect(() => {
     if (!open) return;
+    setCustomTimes(shift?.start_time && shift.end_time ? { start: shift.start_time, end: shift.end_time } : null);
     const nextHospital = shift?.hospital_id ?? hospitals.find((h) => !h.archived)?.id ?? "";
     const nextTypes = types.filter(
       (t) => shift?.shift_type_id === t.id || (!t.archived && t.hospital_id === nextHospital),
@@ -981,6 +986,13 @@ function ShiftDialog({
     setError("");
   }
   const selectedType = types.find((t) => t.id === typeId);
+  const presetTimes = defaultTimes(selectedType?.hours, shiftPeriod);
+  const shownTimes = customTimes ?? presetTimes;
+  function changeTime(key: "start" | "end", value: string) {
+    const base = shownTimes ?? { start: "07:00", end: "19:00" };
+    const next = { ...base, [key]: value };
+    setCustomTimes(presetTimes && next.start === presetTimes.start && next.end === presetTimes.end ? null : next);
+  }
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (saving || !selectedType) return;
@@ -1000,6 +1012,8 @@ function ShiftDialog({
       variable_amount: selectedType.has_variable ? Number(f.get("variable") || 0) : 0,
       notes: String(f.get("notes") || "") || null,
       shift_period: shiftPeriod,
+      start_time: customTimes?.start || null,
+      end_time: customTimes?.end || null,
       is_pending: pending,
     };
     setSaving(true);
@@ -1163,6 +1177,38 @@ function ShiftDialog({
                 <span aria-hidden="true">🌙</span>Noturno
               </Button>
             </div>
+          </div>
+          <div className="space-y-2">
+            <Label>
+              Horário <span className="font-normal text-muted-foreground">(opcional)</span>
+            </Label>
+            <div className="grid grid-cols-2 gap-3">
+              <Input
+                aria-label="Início"
+                type="time"
+                value={shownTimes?.start ?? ""}
+                onChange={(e) => changeTime("start", e.target.value)}
+                disabled={saving}
+              />
+              <Input
+                aria-label="Fim"
+                type="time"
+                value={shownTimes?.end ?? ""}
+                onChange={(e) => changeTime("end", e.target.value)}
+                disabled={saving}
+              />
+            </div>
+            <p className="text-xs text-muted-foreground">
+              {customTimes
+                ? <>Horário ajustado neste plantão.{" "}
+                    <button type="button" className="underline" onClick={() => setCustomTimes(null)} disabled={saving}>
+                      Usar padrão
+                    </button></>
+                : presetTimes
+                  ? "Padrão do tipo e período."
+                  : "Sem horário: aparece como dia inteiro no calendário externo."}
+              {shownTimes && endsNextDay(shownTimes) ? " Termina no dia seguinte." : ""}
+            </p>
           </div>
           <div className="grid grid-cols-2 gap-3">
             <Field label="Valor fixo">
@@ -1364,6 +1410,12 @@ function TypeDialog({
     const f = new FormData(e.currentTarget);
     const name = String(f.get("name") ?? "").trim();
     const baseAmount = parseAmount(String(f.get("base") ?? ""));
+    const hoursRaw = String(f.get("hours") ?? "").trim();
+    const hours = hoursRaw ? parseAmount(hoursRaw) : null;
+    if (hours !== null && (!Number.isFinite(hours) || hours <= 0 || hours > 48)) {
+      setError("Informe uma duração entre 1 e 48 horas.");
+      return;
+    }
     if (!hospitalId) {
       setError("Selecione um hospital.");
       return;
@@ -1379,7 +1431,7 @@ function TypeDialog({
     setSaving(true);
     setError("");
     try {
-      const payload = { hospital_id: hospitalId, name, base_amount: baseAmount, has_variable: variable };
+      const payload = { hospital_id: hospitalId, name, base_amount: baseAmount, has_variable: variable, hours };
       await saveShiftType(value ? { ...payload, id: value.id } : payload);
       await onSaved();
       onOpenChange(false);
@@ -1427,6 +1479,17 @@ function TypeDialog({
               disabled={saving}
               required
             />
+          </Field>
+          <Field label="Duração em horas (opcional)">
+            <Input
+              name="hours"
+              type="text"
+              inputMode="decimal"
+              placeholder="Ex.: 12"
+              defaultValue={value?.hours ?? ""}
+              disabled={saving}
+            />
+            <p className="text-xs text-muted-foreground">Diurno começa às 7h e noturno às 19h.</p>
           </Field>
           <div className="flex items-center justify-between rounded-lg border bg-surface p-3">
             <div>

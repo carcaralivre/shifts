@@ -1,0 +1,14 @@
+import { describe, expect, it } from "vitest";
+import { defaultTimes, resolveTimes, endsNextDay } from "./shift-time";
+
+describe("shift times", () => {
+  it("12h diurno = 07:00-19:00", () => expect(defaultTimes(12, "day")).toEqual({ start: "07:00", end: "19:00" }));
+  it("12h noturno = 19:00-07:00 do dia seguinte", () => {
+    const r = defaultTimes(12, "night");
+    expect(r).toEqual({ start: "19:00", end: "07:00" });
+    expect(r && endsNextDay(r)).toBe(true);
+  });
+  it("sem período não tem horário", () => expect(defaultTimes(12, null)).toBeNull());
+  it("horário próprio substitui o padrão", () =>
+    expect(resolveTimes({ start_time: "08:00", end_time: "14:00", shift_period: "day" }, 12)).toEqual({ start: "08:00", end: "14:00" }));
+});
