@@ -8,6 +8,14 @@ describe("shift times", () => {
     expect(r).toEqual({ start: "19:00", end: "07:00" });
     expect(r && endsNextDay(r)).toBe(true);
   });
+  it("6h diurno = 07-13, noturno = 13-19", () => {
+    expect(defaultTimes(6, "day")).toEqual({ start: "07:00", end: "13:00" });
+    expect(defaultTimes(6, "night")).toEqual({ start: "13:00", end: "19:00" });
+  });
+  it("5h = 19-00 e 3h = 19-22, com qualquer período", () => {
+    expect(defaultTimes(5, null)).toEqual({ start: "19:00", end: "00:00" });
+    expect(defaultTimes(3, "day")).toEqual({ start: "19:00", end: "22:00" });
+  });
   it("sem período não tem horário", () => expect(defaultTimes(12, null)).toBeNull());
   it("horário próprio substitui o padrão", () =>
     expect(resolveTimes({ start_time: "08:00", end_time: "14:00", shift_period: "day" }, 12)).toEqual({ start: "08:00", end: "14:00" }));

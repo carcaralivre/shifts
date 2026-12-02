@@ -9,10 +9,16 @@ export function addHours(start: string, hours: number): string {
   return `${pad(Math.floor(total / 60))}:${pad(total % 60)}`;
 }
 
-/** Default schedule: day starts 07:00, night 19:00, lasting the type's hours. */
+/**
+ * Default schedule by type duration (user rules):
+ * 5h and 3h start at 19:00 regardless of period; 6h day 07–13, night 13–19;
+ * other durations: day starts 07:00, night 19:00.
+ */
 export function defaultTimes(hours: number | null | undefined, period: PeriodValue): TimeRange | null {
-  if (!hours || !period) return null;
-  const start = period === "day" ? "07:00" : "19:00";
+  if (!hours) return null;
+  if (hours === 5 || hours === 3) return { start: "19:00", end: addHours("19:00", hours) };
+  if (!period) return null;
+  const start = hours === 6 ? (period === "day" ? "07:00" : "13:00") : period === "day" ? "07:00" : "19:00";
   return { start, end: addHours(start, hours) };
 }
 
