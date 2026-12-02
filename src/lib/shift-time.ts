@@ -12,13 +12,14 @@ export function addHours(start: string, hours: number): string {
 /**
  * Default schedule by type duration (user rules):
  * 5h and 3h start at 19:00 regardless of period; 6h day 07–13, night 13–19;
- * other durations: day starts 07:00, night 19:00.
+ * no period counts as day; other durations: day starts 07:00, night 19:00.
  */
 export function defaultTimes(hours: number | null | undefined, period: PeriodValue): TimeRange | null {
   if (!hours) return null;
   if (hours === 5 || hours === 3) return { start: "19:00", end: addHours("19:00", hours) };
-  if (!period) return null;
-  const start = hours === 6 ? (period === "day" ? "07:00" : "13:00") : period === "day" ? "07:00" : "19:00";
+  // No period marked: treat as day (user choice).
+  const night = period === "night";
+  const start = hours === 6 ? (night ? "13:00" : "07:00") : night ? "19:00" : "07:00";
   return { start, end: addHours(start, hours) };
 }
 

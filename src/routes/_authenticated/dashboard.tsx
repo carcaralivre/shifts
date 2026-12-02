@@ -1206,7 +1206,7 @@ function ShiftDialog({
                     </button></>
                 : presetTimes
                   ? "Padrão do tipo e período."
-                  : "Sem horário: aparece como dia inteiro no calendário externo."}
+                  : "Sem horário: este tipo não tem duração cadastrada."}
               {shownTimes && endsNextDay(shownTimes) ? " Termina no dia seguinte." : ""}
             </p>
           </div>

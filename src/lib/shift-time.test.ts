@@ -16,7 +16,11 @@ describe("shift times", () => {
     expect(defaultTimes(5, null)).toEqual({ start: "19:00", end: "00:00" });
     expect(defaultTimes(3, "day")).toEqual({ start: "19:00", end: "22:00" });
   });
-  it("sem período não tem horário", () => expect(defaultTimes(12, null)).toBeNull());
+  it("sem período conta como diurno", () => {
+    expect(defaultTimes(12, null)).toEqual({ start: "07:00", end: "19:00" });
+    expect(defaultTimes(6, null)).toEqual({ start: "07:00", end: "13:00" });
+  });
+  it("sem horas no tipo não tem horário", () => expect(defaultTimes(null, "day")).toBeNull());
   it("horário próprio substitui o padrão", () =>
     expect(resolveTimes({ start_time: "08:00", end_time: "14:00", shift_period: "day" }, 12)).toEqual({ start: "08:00", end: "14:00" }));
 });
