@@ -163,6 +163,7 @@ export type Database = {
           hours: number | null
           id: string
           name: string
+          start_time: string | null
           user_id: string
         }
         ComputedFields: never
@@ -175,6 +176,7 @@ export type Database = {
           hours?: number | null
           id?: string
           name: string
+          start_time?: string | null
           user_id: string
         }
         Update: {
@@ -186,6 +188,7 @@ export type Database = {
           hours?: number | null
           id?: string
           name?: string
+          start_time?: string | null
           user_id?: string
         }
         Relationships: [

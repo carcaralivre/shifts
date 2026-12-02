@@ -7,14 +7,14 @@ export const Route = createFileRoute("/api/public/calendar/$token")({
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: feed } = await supabaseAdmin.from("calendar_feeds").select("user_id").eq("token", params.token).maybeSingle();
     if (!feed) return new Response("Calendário não encontrado", { status: 404 });
-    const { data } = await supabaseAdmin.from("shifts").select("id,shift_date,base_amount,variable_amount,shift_period,start_time,end_time,is_pending,hospitals(name),shift_types(name,hours)").eq("user_id", feed.user_id);
+    const { data } = await supabaseAdmin.from("shifts").select("id,shift_date,base_amount,variable_amount,shift_period,start_time,end_time,is_pending,hospitals(name),shift_types(name,hours,start_time)").eq("user_id", feed.user_id);
     const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "");
     const events = (data ?? []).map((item) => {
       const date = item.shift_date.replaceAll("-", "");
       const hospital = Array.isArray(item.hospitals) ? item.hospitals[0]?.name : item.hospitals?.name;
       const typeRow = Array.isArray(item.shift_types) ? item.shift_types[0] : item.shift_types;
       const kind = typeRow?.name;
-      const times = resolveTimes({ start_time: item.start_time, end_time: item.end_time, shift_period: item.shift_period === "day" || item.shift_period === "night" ? item.shift_period : null }, typeRow?.hours == null ? null : Number(typeRow.hours));
+      const times = resolveTimes({ start_time: item.start_time, end_time: item.end_time, shift_period: item.shift_period === "day" || item.shift_period === "night" ? item.shift_period : null }, typeRow?.hours == null ? null : Number(typeRow.hours), typeRow?.start_time ?? null);
       let when = [`DTSTART;VALUE=DATE:${date}`];
       if (times) {
         const next = new Date(`${item.shift_date}T12:00:00Z`);

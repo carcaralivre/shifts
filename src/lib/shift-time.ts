@@ -27,8 +27,10 @@ export function defaultTimes(hours: number | null | undefined, period: PeriodVal
 export function resolveTimes(
   shift: { start_time: string | null; end_time: string | null; shift_period: PeriodValue },
   typeHours: number | null | undefined,
+  typeStart?: string | null,
 ): TimeRange | null {
   if (shift.start_time && shift.end_time) return { start: shift.start_time, end: shift.end_time };
+  if (typeHours && typeStart) return { start: typeStart, end: addHours(typeStart, typeHours) };
   return defaultTimes(typeHours, shift.shift_period);
 }
 

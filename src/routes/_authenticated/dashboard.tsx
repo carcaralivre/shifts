@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { defaultTimes, endsNextDay, type TimeRange } from "@/lib/shift-time";
+import { resolveTimes, endsNextDay, type TimeRange } from "@/lib/shift-time";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   addMonths,
@@ -986,7 +986,7 @@ function ShiftDialog({
     setError("");
   }
   const selectedType = types.find((t) => t.id === typeId);
-  const presetTimes = defaultTimes(selectedType?.hours, shiftPeriod);
+  const presetTimes = resolveTimes({ start_time: null, end_time: null, shift_period: shiftPeriod }, selectedType?.hours, selectedType?.start_time);
   const shownTimes = customTimes ?? presetTimes;
   function changeTime(key: "start" | "end", value: string) {
     const base = shownTimes ?? { start: "07:00", end: "19:00" };
@@ -1412,6 +1412,7 @@ function TypeDialog({
     const baseAmount = parseAmount(String(f.get("base") ?? ""));
     const hoursRaw = String(f.get("hours") ?? "").trim();
     const hours = hoursRaw ? parseAmount(hoursRaw) : null;
+    const startTime = String(f.get("start_time") ?? "") || null;
     if (hours !== null && (!Number.isFinite(hours) || hours <= 0 || hours > 48)) {
       setError("Informe uma duração entre 1 e 48 horas.");
       return;
@@ -1431,7 +1432,7 @@ function TypeDialog({
     setSaving(true);
     setError("");
     try {
-      const payload = { hospital_id: hospitalId, name, base_amount: baseAmount, has_variable: variable, hours };
+      const payload = { hospital_id: hospitalId, name, base_amount: baseAmount, has_variable: variable, hours, start_time: startTime };
       await saveShiftType(value ? { ...payload, id: value.id } : payload);
       await onSaved();
       onOpenChange(false);
@@ -1490,6 +1491,10 @@ function TypeDialog({
               disabled={saving}
             />
             <p className="text-xs text-muted-foreground">Diurno começa às 7h e noturno às 19h.</p>
+          </Field>
+          <Field label="Início fixo (opcional)">
+            <Input name="start_time" type="time" defaultValue={value?.start_time ?? ""} disabled={saving} />
+            <p className="text-xs text-muted-foreground">Se preenchido, vale para todo plantão deste tipo, de dia ou de noite.</p>
           </Field>
           <div className="flex items-center justify-between rounded-lg border bg-surface p-3">
             <div>
