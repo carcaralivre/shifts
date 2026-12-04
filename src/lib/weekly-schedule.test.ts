@@ -13,8 +13,11 @@ describe("weekly schedule", () => {
   it("mantém início fixo HSCP de 13h até 19h", () => {
     expect(shiftEventDates(shift, { ...type, hours: 6, start_time: "13:00" })).toEqual({ start: "2026-12-04T13:00:00", end: "2026-12-04T19:00:00", allDay: false });
   });
-  it("sem duração fica na faixa de dia inteiro", () => {
-    expect(shiftEventDates(shift, { ...type, hours: null })).toEqual({ start: "2026-12-04", end: "2026-12-05", allDay: true });
+  it("sem duração recebe 00:00 até 01:00, nunca dia inteiro", () => {
+    expect(shiftEventDates(shift, { ...type, hours: null })).toEqual({ start: "2026-12-04T00:00:00", end: "2026-12-04T01:00:00", allDay: false });
+  });
+  it("não permite salvar plantão de dia inteiro", () => {
+    expect(() => scheduleChange(new Date("2026-12-04T00:00:00Z"), null, true)).toThrow("Todos os plantões precisam de horário.");
   });
   it("arraste altera somente data e horários, sem alterar valor ou tipo", () => {
     const change = scheduleChange(new Date("2026-12-05T19:30:00Z"), new Date("2026-12-06T07:30:00Z"), false);

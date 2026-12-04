@@ -205,7 +205,7 @@ export type Database = {
         Row: {
           base_amount: number
           created_at: string
-          end_time: string | null
+          end_time: string
           hospital_id: string
           id: string
           is_pending: boolean
@@ -213,7 +213,7 @@ export type Database = {
           shift_date: string
           shift_period: string | null
           shift_type_id: string
-          start_time: string | null
+          start_time: string
           user_id: string
           variable_amount: number
         }
@@ -221,7 +221,7 @@ export type Database = {
         Insert: {
           base_amount?: number
           created_at?: string
-          end_time?: string | null
+          end_time: string
           hospital_id: string
           id?: string
           is_pending?: boolean
@@ -229,14 +229,14 @@ export type Database = {
           shift_date: string
           shift_period?: string | null
           shift_type_id: string
-          start_time?: string | null
+          start_time: string
           user_id: string
           variable_amount?: number
         }
         Update: {
           base_amount?: number
           created_at?: string
-          end_time?: string | null
+          end_time?: string
           hospital_id?: string
           id?: string
           is_pending?: boolean
@@ -244,7 +244,7 @@ export type Database = {
           shift_date?: string
           shift_period?: string | null
           shift_type_id?: string
-          start_time?: string | null
+          start_time?: string
           user_id?: string
           variable_amount?: number
         }

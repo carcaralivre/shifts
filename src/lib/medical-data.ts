@@ -34,19 +34,19 @@ export async function saveShiftType(value: Omit<ShiftType, "id" | "archived"> & 
   const result = value.id ? await supabase.from("shift_types").update(payload).eq("id", value.id) : await supabase.from("shift_types").insert(payload);
   if (result.error) throw result.error;
 }
-export async function saveShift(value: Omit<Shift, "id" | "created_at"> & { id?: string }) {
+export async function saveShift(value: Omit<Shift, "id" | "created_at" | "start_time" | "end_time"> & { id?: string; start_time: string; end_time: string }) {
   const uid = await userId();
   const payload = { user_id: uid, shift_date: value.shift_date, hospital_id: value.hospital_id, shift_type_id: value.shift_type_id, base_amount: value.base_amount, variable_amount: value.variable_amount, notes: value.notes, shift_period: value.shift_period, start_time: value.start_time, end_time: value.end_time, is_pending: value.is_pending };
   const result = value.id ? await supabase.from("shifts").update(payload).eq("id", value.id) : await supabase.from("shifts").insert(payload);
   if (result.error) throw result.error;
 }
-export async function saveShifts(values: Array<Omit<Shift, "id" | "created_at">>) {
+export async function saveShifts(values: Array<Omit<Shift, "id" | "created_at" | "start_time" | "end_time"> & { start_time: string; end_time: string }>) {
   const uid = await userId();
   const payload = values.map((value) => ({ user_id: uid, shift_date: value.shift_date, hospital_id: value.hospital_id, shift_type_id: value.shift_type_id, base_amount: value.base_amount, variable_amount: value.variable_amount, notes: value.notes, shift_period: value.shift_period, start_time: value.start_time, end_time: value.end_time, is_pending: value.is_pending }));
   const result = await supabase.from("shifts").insert(payload);
   if (result.error) throw result.error;
 }
-export async function updateShiftSchedule(id: string, value: { shift_date: string; start_time: string | null; end_time: string | null }) {
+export async function updateShiftSchedule(id: string, value: { shift_date: string; start_time: string; end_time: string }) {
   const result = await supabase.from("shifts").update(value).eq("id", id).select("id").single();
   if (result.error) throw result.error;
 }

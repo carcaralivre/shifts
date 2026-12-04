@@ -68,12 +68,12 @@ export function WeeklyCalendar({ date, shifts, hospitals, types, colors, onEdit,
   });
   return (
     <div ref={container} className="weekly-calendar mt-4 min-w-0">
-      <div className="mb-2 flex min-h-6 items-center justify-end gap-2 text-xs text-muted-foreground">
+      {status && <div className="mb-2 flex items-center justify-end gap-2 text-xs text-muted-foreground">
         <span role="status" aria-live="polite" className={`flex items-center gap-2 ${error ? "text-destructive" : ""}`}>
           {saving ? <Loader2 className="size-4 animate-spin" strokeWidth={1.5} /> : status && !error ? <Check className="size-4" strokeWidth={1.5} /> : null}
           {status}
         </span>
-      </div>
+      </div>}
       <FullCalendar
         ref={calendar}
         plugins={[timeGridPlugin, interactionPlugin]}
@@ -86,7 +86,7 @@ export function WeeklyCalendar({ date, shifts, hospitals, types, colors, onEdit,
         headerToolbar={false}
         firstDay={0}
         height="auto"
-        allDayText="Dia inteiro"
+        allDaySlot={false}
         slotDuration="00:30:00"
         snapDuration={`00:${SNAP_MINUTES}:00`}
         slotLabelInterval="01:00:00"

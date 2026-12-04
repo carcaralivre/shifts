@@ -342,6 +342,7 @@ function Dashboard() {
                   </Button>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
+                  <Button variant="outline" className="h-11" onClick={() => { setWeekDate(new Date()); setScheduleMonth(startOfMonth(new Date())); }}>Hoje</Button>
                   <div className="min-w-0 flex-1">
                     {scheduleView === "month" ? <MonthNav date={scheduleMonth} setDate={setScheduleMonth} /> : (
                       <div className="flex h-11 items-center justify-between rounded-lg border bg-surface px-2">
@@ -351,7 +352,6 @@ function Dashboard() {
                       </div>
                     )}
                   </div>
-                  {scheduleView === "week" && <Button variant="outline" className="h-11" onClick={() => setWeekDate(new Date())}>Hoje</Button>}
                   <div className="hidden h-11 items-center rounded-lg border bg-surface p-1 md:flex" role="group" aria-label="Visão da agenda">
                     <Button variant={scheduleView === "month" ? "secondary" : "ghost"} size="sm" aria-pressed={scheduleView === "month"} onClick={() => changeScheduleView("month")}>Mês</Button>
                     <Button variant={scheduleView === "week" ? "secondary" : "ghost"} size="sm" aria-pressed={scheduleView === "week"} onClick={() => changeScheduleView("week")}>Semana</Button>
@@ -458,9 +458,9 @@ function Dashboard() {
                 </div>}
               </section>
               {!financialOpen && <Button
-                variant="outline"
+                variant="ghost"
                 size="icon"
-                className="fixed right-0 top-1/2 z-30 hidden h-12 w-8 rounded-l-lg rounded-r-none border-r-0 text-muted-foreground lg:inline-flex"
+                className="fixed right-0 top-[calc(50vh-16px)] z-30 hidden h-8 w-6 rounded-l-full rounded-r-none bg-surface text-muted-foreground lg:inline-flex"
                 aria-label="Mostrar painel financeiro"
                 aria-expanded={false}
                 title="Mostrar painel financeiro"
@@ -468,9 +468,9 @@ function Dashboard() {
               ><ChevronLeft strokeWidth={1.5} /></Button>}
               {financialOpen && <aside className="relative min-w-0 border-t pt-6 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0" aria-label="Painel financeiro">
                 <Button
-                  variant="outline"
+                  variant="ghost"
                   size="icon"
-                  className="absolute -left-4 top-24 z-10 hidden h-12 w-8 rounded-full text-muted-foreground lg:inline-flex"
+                  className="sticky top-[calc(50vh-16px)] z-10 -ml-9 -mb-8 hidden h-8 w-6 rounded-full bg-background text-muted-foreground lg:inline-flex"
                   aria-label="Recolher painel financeiro"
                   aria-expanded={true}
                   title="Recolher painel financeiro"
@@ -1104,6 +1104,10 @@ function ShiftDialog({
       setError("Não repita a mesma data.");
       return;
     }
+    if (!shownTimes.start || !shownTimes.end) {
+      setError("Preencha o início e o fim do plantão.");
+      return;
+    }
     const f = new FormData(e.currentTarget);
     const shared = {
       hospital_id: hospitalId,
@@ -1112,8 +1116,8 @@ function ShiftDialog({
       variable_amount: selectedType.has_variable ? Number(f.get("variable") || 0) : 0,
       notes: String(f.get("notes") || "") || null,
       shift_period: shiftPeriod,
-      start_time: customTimes?.start || null,
-      end_time: customTimes?.end || null,
+      start_time: shownTimes.start,
+      end_time: shownTimes.end,
       is_pending: pending,
     };
     setSaving(true);
@@ -1280,11 +1284,12 @@ function ShiftDialog({
           </div>
           <div className="space-y-2">
             <Label>
-              Horário <span className="font-normal text-muted-foreground">(opcional)</span>
+              Horário
             </Label>
             <div className="grid grid-cols-2 gap-3">
               <Input
                 aria-label="Início"
+                required
                 type="time"
                 value={shownTimes?.start ?? ""}
                 onChange={(e) => changeTime("start", e.target.value)}
@@ -1292,6 +1297,7 @@ function ShiftDialog({
               />
               <Input
                 aria-label="Fim"
+                required
                 type="time"
                 value={shownTimes?.end ?? ""}
                 onChange={(e) => changeTime("end", e.target.value)}
@@ -1306,7 +1312,7 @@ function ShiftDialog({
                     </button></>
                 : presetTimes
                   ? "Padrão do tipo e período."
-                  : "Sem horário: este tipo não tem duração cadastrada."}
+                  : "00:00–01:00"}
               {shownTimes && endsNextDay(shownTimes) ? " Termina no dia seguinte." : ""}
             </p>
           </div>

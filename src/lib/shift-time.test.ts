@@ -23,6 +23,8 @@ describe("shift times", () => {
   it("início fixo do tipo vence o período", () =>
     expect(resolveTimes({ start_time: null, end_time: null, shift_period: "day" }, 6, "13:00")).toEqual({ start: "13:00", end: "19:00" }));
   it("sem horas no tipo não tem horário", () => expect(defaultTimes(null, "day")).toBeNull());
+  it("plantão sem horário nem duração recebe 00:00–01:00", () =>
+    expect(resolveTimes({ start_time: null, end_time: null, shift_period: null }, null)).toEqual({ start: "00:00", end: "01:00" }));
   it("horário próprio substitui o padrão", () =>
     expect(resolveTimes({ start_time: "08:00", end_time: "14:00", shift_period: "day" }, 12)).toEqual({ start: "08:00", end: "14:00" }));
 });

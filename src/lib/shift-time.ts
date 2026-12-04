@@ -28,10 +28,10 @@ export function resolveTimes(
   shift: { start_time: string | null; end_time: string | null; shift_period: PeriodValue },
   typeHours: number | null | undefined,
   typeStart?: string | null,
-): TimeRange | null {
+): TimeRange {
   if (shift.start_time && shift.end_time) return { start: shift.start_time, end: shift.end_time };
   if (typeHours && typeStart) return { start: typeStart, end: addHours(typeStart, typeHours) };
-  return defaultTimes(typeHours, shift.shift_period);
+  return defaultTimes(typeHours, shift.shift_period) ?? { start: "00:00", end: "01:00" };
 }
 
 /** End at or before start means the shift ends on the next day. */

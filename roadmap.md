@@ -7,3 +7,8 @@
 - [x] Retirar lista mensal da semana, corrigir cores dos hospitais e exibir 24h sem rolagem interna.
 - [x] Manter apenas um controle financeiro e lembrar a escolha por usuário, separada por visão.
 - [x] Conferir escolhas após recarregar, cores e visualização móvel em conta de teste isolada.
+
+# Horários e navegação
+- [x] Hoje à esquerda no mês e semana; seta discreta centralizada; remover espaço vazio e faixa dia inteiro.
+- [x] Exigir horários e preencher históricos preservando padrões existentes; sem padrão usar 00:00–01:00.
+- [x] Verificar dados, horários obrigatórios e posição dos controles em conta isolada; registros de teste removidos.
