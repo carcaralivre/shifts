@@ -4,6 +4,6 @@
 - [x] Verificar persistência, virada de dia, filtros e experiência móvel sem visão semanal.
 
 # Ajustes da visão semanal
-- [ ] Retirar lista mensal da semana, corrigir cores dos hospitais e exibir 24h sem rolagem interna.
-- [ ] Manter apenas um controle financeiro e lembrar a escolha por usuário, separada por visão.
-- [ ] Conferir escolhas após recarregar, cores e visualização móvel.
+- [x] Retirar lista mensal da semana, corrigir cores dos hospitais e exibir 24h sem rolagem interna.
+- [x] Manter apenas um controle financeiro e lembrar a escolha por usuário, separada por visão.
+- [x] Conferir escolhas após recarregar, cores e visualização móvel em conta de teste isolada.
