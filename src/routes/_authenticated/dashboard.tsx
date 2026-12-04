@@ -32,8 +32,6 @@ import {
   Loader2,
   LogOut,
   Pencil,
-  PanelRightClose,
-  PanelRightOpen,
   Plus,
   Settings,
   Trash2,
@@ -358,9 +356,9 @@ function Dashboard() {
                     <Button variant={scheduleView === "month" ? "secondary" : "ghost"} size="sm" aria-pressed={scheduleView === "month"} onClick={() => changeScheduleView("month")}>Mês</Button>
                     <Button variant={scheduleView === "week" ? "secondary" : "ghost"} size="sm" aria-pressed={scheduleView === "week"} onClick={() => changeScheduleView("week")}>Semana</Button>
                   </div>
-                  <Button variant="outline" className="h-11" aria-label={financialOpen ? "Recolher painel financeiro" : "Mostrar painel financeiro"} aria-expanded={financialOpen} title={financialOpen ? "Recolher painel financeiro" : "Mostrar painel financeiro"} onClick={toggleFinancialOpen}>
-                    {financialOpen ? <PanelRightClose strokeWidth={1.5} /> : <PanelRightOpen strokeWidth={1.5} />}
-                    <span className={financialOpen ? "sm:hidden" : ""}>{finMode === "pay" ? "Recebimentos" : "Geração"}</span>
+                  <Button variant="outline" className="h-11 lg:hidden" aria-label={financialOpen ? "Recolher painel financeiro" : "Mostrar painel financeiro"} aria-expanded={financialOpen} onClick={toggleFinancialOpen}>
+                    {financialOpen ? <ChevronRight strokeWidth={1.5} /> : <ChevronLeft strokeWidth={1.5} />}
+                    <span>{finMode === "pay" ? "Recebimentos" : "Geração"}</span>
                   </Button>
                 </div>
                 {hospitals.length > 1 && (
@@ -459,7 +457,25 @@ function Dashboard() {
                   )}
                 </div>}
               </section>
-              {financialOpen && <aside className="min-w-0 border-t pt-6 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0" aria-label="Painel financeiro">
+              {!financialOpen && <Button
+                variant="outline"
+                size="icon"
+                className="fixed right-0 top-1/2 z-30 hidden h-12 w-8 rounded-l-lg rounded-r-none border-r-0 text-muted-foreground lg:inline-flex"
+                aria-label="Mostrar painel financeiro"
+                aria-expanded={false}
+                title="Mostrar painel financeiro"
+                onClick={toggleFinancialOpen}
+              ><ChevronLeft strokeWidth={1.5} /></Button>}
+              {financialOpen && <aside className="relative min-w-0 border-t pt-6 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0" aria-label="Painel financeiro">
+                <Button
+                  variant="outline"
+                  size="icon"
+                  className="absolute -left-4 top-24 z-10 hidden h-12 w-8 rounded-full text-muted-foreground lg:inline-flex"
+                  aria-label="Recolher painel financeiro"
+                  aria-expanded={true}
+                  title="Recolher painel financeiro"
+                  onClick={toggleFinancialOpen}
+                ><ChevronRight strokeWidth={1.5} /></Button>
                 <div className="mb-5">
                   <div className="flex items-center justify-between gap-3">
                     <h2 className="font-display text-2xl font-semibold">
