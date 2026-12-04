@@ -1,5 +1,5 @@
 import { ClientOnly, createFileRoute, useNavigate } from "@tanstack/react-router";
-import { resolveTimes, endsNextDay, addHours, type TimeRange } from "@/lib/shift-time";
+import { resolveTimes, endsNextDay, addHours, timeRangeLabel, type TimeRange } from "@/lib/shift-time";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useFinancialPreference } from "@/hooks/use-financial-preference";
 import type { ScheduleChange } from "@/lib/weekly-schedule";
@@ -1648,10 +1648,11 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
     </div>
   );
 }
-type SortKey = "date" | "hospital" | "type" | "period" | "value" | "created";
+type SortKey = "date" | "time" | "hospital" | "type" | "period" | "value" | "created";
 type SortDir = "asc" | "desc";
 const sortDefault: Record<SortKey, SortDir> = {
   date: "desc",
+  time: "asc",
   hospital: "asc",
   type: "asc",
   period: "asc",
@@ -1667,6 +1668,8 @@ function sortShifts(rows: Shift[], key: SortKey, dir: SortDir, hospitals: Hospit
     switch (key) {
       case "date":
         return a.shift_date.localeCompare(b.shift_date);
+      case "time":
+        return (a.start_time ?? "").localeCompare(b.start_time ?? "");
       case "hospital":
         return name(a).localeCompare(name(b), "pt-BR");
       case "type":
@@ -1825,10 +1828,11 @@ function ShiftsTableSection({
         </div>
       </div>
       <div className="mt-4 overflow-x-auto rounded-xl border bg-surface">
-        <table className="w-full min-w-[560px] text-sm">
+        <table className="w-full min-w-[640px] text-sm">
           <thead>
             <tr className="border-b text-left text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
               <SortableTh label="Data" sortKey="date" active={sortKey === "date"} dir={sortDir} onSort={chooseSort} />
+              <SortableTh label="Horário" sortKey="time" active={sortKey === "time"} dir={sortDir} onSort={chooseSort} />
               <SortableTh
                 label="Hospital"
                 sortKey="hospital"
@@ -1865,12 +1869,13 @@ function ShiftsTableSection({
             {filtered.map((s) => {
               const h = hospitals.find((x) => x.id === s.hospital_id);
               const t = types.find((x) => x.id === s.shift_type_id);
+              const hours = timeRangeLabel(s.start_time, s.end_time);
               return (
                 <tr
                   key={s.id}
                   tabIndex={0}
                   role="button"
-                  aria-label={`Editar plantão ${h?.name ?? "Hospital"} em ${format(parseISO(s.shift_date), "dd/MM/yyyy")}`}
+                  aria-label={`Editar plantão ${h?.name ?? "Hospital"} em ${format(parseISO(s.shift_date), "dd/MM/yyyy")}${hours ? ` ${hours}` : ""}`}
                   onClick={() => onEdit(s)}
                   onKeyDown={(event) => {
                     if (event.key === "Enter" || event.key === " ") {
@@ -1881,6 +1886,7 @@ function ShiftsTableSection({
                   className="cursor-pointer border-b last:border-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-current hover:bg-surface-raised"
                 >
                   <td className="px-3 py-2 font-mono text-xs">{format(parseISO(s.shift_date), "dd/MM/yyyy")}</td>
+                  <td className="px-3 py-2 font-mono text-xs">{hours || "—"}</td>
                   <td className="px-3 py-2">
                     <span className="flex items-center gap-2">
                       {s.is_pending && <span aria-label="Pendente">🚨</span>}

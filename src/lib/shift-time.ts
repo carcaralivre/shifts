@@ -36,3 +36,7 @@ export function resolveTimes(
 
 /** End at or before start means the shift ends on the next day. */
 export const endsNextDay = (r: TimeRange) => r.end <= r.start;
+
+/** "07:00" + "19:00" → "07h – 19h"; empty string when a time is missing. */
+export const timeRangeLabel = (start: string | null, end: string | null) =>
+  start && end ? `${start.slice(0, 2)}h – ${end.slice(0, 2)}h` : "";
