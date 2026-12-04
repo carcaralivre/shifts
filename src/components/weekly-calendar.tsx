@@ -97,13 +97,18 @@ export function WeeklyCalendar({ date, shifts, hospitals, types, colors, onEdit,
         scrollTime="07:00:00"
         scrollTimeReset={false}
         editable={!saving}
-        eventResizableFromStart
+        eventResizableFromStart={false}
         allDayMaintainDuration
         eventDragMinDistance={4}
         slotEventOverlap={false}
         eventMinHeight={32}
         events={events}
-        eventAllow={(range, event) => Boolean(event && range.allDay === event.allDay && (range.allDay || (range.end.getTime() - range.start.getTime() >= SNAP_MINUTES * 60000 && range.end.getTime() - range.start.getTime() <= 24 * 60 * 60000)))}
+        eventAllow={(range, dragged) => {
+          if (dragged && dragged.allDay !== range.allDay) return false;
+          if (range.allDay) return true;
+          const ms = range.end.getTime() - range.start.getTime();
+          return ms >= SNAP_MINUTES * 60000 && ms <= 24 * 60 * 60000;
+        }}
         eventClick={({ event }) => {
           if (saving) return;
           const shift = shifts.find((s) => s.id === event.id);

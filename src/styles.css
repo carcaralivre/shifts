@@ -23,7 +23,7 @@
 .weekly-calendar .fc {font-size: 12px; background: var(--surface);}
 .weekly-calendar .fc-col-header-cell {padding: 8px 0; font-weight: 500;}
 .weekly-calendar .fc-col-header-cell.fc-day-today {color: var(--primary);}
-.weekly-calendar .fc-timegrid-slot {height: 24px;}
+.weekly-calendar .fc-timegrid-slot {height: 16px;}
 .weekly-calendar .fc-timegrid-slot-label {font-family: var(--font-mono); font-size: 11px; color: var(--muted-foreground);}
 .weekly-calendar .fc-timegrid-axis-cushion {font-size: 11px; color: var(--muted-foreground);}
 .weekly-calendar .fc-timegrid-event {border-radius: 4px; box-shadow: none;}
@@ -33,7 +33,10 @@
 .weekly-calendar .fc-event-title {white-space: normal; overflow-wrap: anywhere; font-weight: 500;}
 .weekly-calendar .fc-event-time {font-family: var(--font-mono); font-size: 11px; white-space: normal;}
 .weekly-calendar .fc-event:focus-visible {outline: 2px solid var(--foreground); outline-offset: 2px;}
-.weekly-calendar .fc-event-resizer {height: 8px;}
+.weekly-calendar .fc-event-resizer {display: block; background: transparent;}
+.weekly-calendar .fc-event-resizer-end {height: 12px; bottom: 0; left: 0; right: 0; cursor: ns-resize;}
+.weekly-calendar .fc-event-resizer-start {height: 12px; top: 0; left: 0; right: 0;}
+.weekly-calendar .fc-event:hover .fc-event-resizer-end::after {content:""; display:block; height:2px; margin:5px auto 0; width:24px; border-radius:9999px; background: var(--primary-foreground); opacity:.6;}
 .weekly-calendar .fc-event-mirror {opacity: .8; cursor: grabbing;}
 .weekly-calendar .fc-scrollgrid {border-radius: 8px; overflow: hidden;}
 .weekly-calendar .fc-timegrid-slot-lane:hover {background: var(--surface-raised);}
