@@ -1,6 +1,7 @@
 import { ClientOnly, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { resolveTimes, endsNextDay, addHours, type TimeRange } from "@/lib/shift-time";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { useFinancialPreference } from "@/hooks/use-financial-preference";
 import type { ScheduleChange } from "@/lib/weekly-schedule";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -178,13 +179,12 @@ function Dashboard() {
   const [scheduleMonth, setScheduleMonth] = useState(startOfMonth(new Date()));
   const [weekDate, setWeekDate] = useState(new Date());
   const [scheduleView, setScheduleView] = useState<"month" | "week">("month");
-  const [financialOpen, setFinancialOpen] = useState(true);
+  const { financialOpen, toggleFinancialOpen } = useFinancialPreference(scheduleView);
   const isMobile = useIsMobile();
   const weekStart = startOfWeek(weekDate, { weekStartsOn: 0 });
   useEffect(() => {
     if (isMobile && scheduleView === "week") {
       setScheduleView("month");
-      setFinancialOpen(true);
     }
   }, [isMobile, scheduleView]);
   function changeScheduleView(view: "month" | "week") {
@@ -192,7 +192,6 @@ function Dashboard() {
     if (view === "week") setWeekDate(isSameMonth(scheduleMonth, new Date()) ? new Date() : scheduleMonth);
     else setScheduleMonth(startOfMonth(weekDate));
     setScheduleView(view);
-    setFinancialOpen(view === "month");
   }
   const [paymentMonth, setPaymentMonth] = useState(startOfMonth(new Date()));
   const [finMode, setFinMode] = useState<"pay" | "gen">("pay");
@@ -359,7 +358,7 @@ function Dashboard() {
                     <Button variant={scheduleView === "month" ? "secondary" : "ghost"} size="sm" aria-pressed={scheduleView === "month"} onClick={() => changeScheduleView("month")}>Mês</Button>
                     <Button variant={scheduleView === "week" ? "secondary" : "ghost"} size="sm" aria-pressed={scheduleView === "week"} onClick={() => changeScheduleView("week")}>Semana</Button>
                   </div>
-                  <Button variant="outline" className="h-11" aria-label={financialOpen ? "Recolher painel financeiro" : "Mostrar painel financeiro"} aria-expanded={financialOpen} title={financialOpen ? "Recolher painel financeiro" : "Mostrar painel financeiro"} onClick={() => setFinancialOpen((open) => !open)}>
+                  <Button variant="outline" className="h-11" aria-label={financialOpen ? "Recolher painel financeiro" : "Mostrar painel financeiro"} aria-expanded={financialOpen} title={financialOpen ? "Recolher painel financeiro" : "Mostrar painel financeiro"} onClick={toggleFinancialOpen}>
                     {financialOpen ? <PanelRightClose strokeWidth={1.5} /> : <PanelRightOpen strokeWidth={1.5} />}
                     <span className={financialOpen ? "sm:hidden" : ""}>{finMode === "pay" ? "Recebimentos" : "Geração"}</span>
                   </Button>
@@ -422,7 +421,7 @@ function Dashboard() {
                     toggleMark(ds, marked);
                   }}
                 />}
-                <div className="mt-6">
+                {scheduleView === "month" && <div className="mt-6">
                   <button
                     type="button"
                     aria-expanded={monthListOpen}
@@ -458,7 +457,7 @@ function Dashboard() {
                       {!monthly.length && <Empty text="Nenhum plantão neste mês." />}
                     </div>
                   )}
-                </div>
+                </div>}
               </section>
               {financialOpen && <aside className="min-w-0 border-t pt-6 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0" aria-label="Painel financeiro">
                 <div className="mb-5">
@@ -476,7 +475,6 @@ function Dashboard() {
                       <ArrowLeftRight strokeWidth={1.5} />
                       {finMode === "pay" ? "Geração" : "Recebimentos"}
                     </Button>
-                    <Button variant="ghost" size="icon" aria-label="Recolher recebimentos e geração" title="Recolher painel financeiro" onClick={() => setFinancialOpen(false)}><PanelRightClose strokeWidth={1.5} /></Button>
                   </div>
                   <p className="mt-1 text-sm text-muted-foreground">
                     {finMode === "pay" ? "Conforme a regra de cada hospital." : "Quanto você trabalhou no mês."}

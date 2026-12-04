@@ -86,7 +86,7 @@ export function WeeklyCalendar({ date, shifts, hospitals, types, colors, onEdit,
         nowIndicator
         headerToolbar={false}
         firstDay={0}
-        height={640}
+        height="auto"
         allDayText="Dia inteiro"
         slotDuration="00:30:00"
         snapDuration={`00:${SNAP_MINUTES}:00`}
@@ -94,7 +94,9 @@ export function WeeklyCalendar({ date, shifts, hospitals, types, colors, onEdit,
         slotLabelFormat={{ hour: "2-digit", minute: "2-digit", hour12: false }}
         eventTimeFormat={{ hour: "2-digit", minute: "2-digit", hour12: false }}
         dayHeaderFormat={{ weekday: "short", day: "numeric" }}
-        scrollTime="07:00:00"
+        slotMinTime="00:00:00"
+        slotMaxTime="24:00:00"
+        scrollTime="00:00:00"
         scrollTimeReset={false}
         editable={!saving}
         eventResizableFromStart={false}

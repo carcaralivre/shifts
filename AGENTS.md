@@ -13,3 +13,4 @@
 - Store the optional shift period on each shift, not its type, because day/night can vary per scheduled occurrence.
 - Use a lazy-loaded FullCalendar time-grid for desktop weekly scheduling; its proven drag/resize engine handles overlaps, midnight continuations and 30-minute snapping.
 - Treat weekly calendar dates as São Paulo wall-clock values in a UTC display container; persist only the occurrence's date/start/end so browser timezone, type defaults and remuneration stay unchanged.
+- Persist financial-panel visibility in browser storage scoped to the signed-in user with independent month/week values; this remembers layout without modifying medical records.

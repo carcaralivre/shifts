@@ -23,11 +23,22 @@
 .weekly-calendar .fc {font-size: 12px; background: var(--surface);}
 .weekly-calendar .fc-col-header-cell {padding: 8px 0; font-weight: 500;}
 .weekly-calendar .fc-col-header-cell.fc-day-today {color: var(--primary);}
-.weekly-calendar .fc-timegrid-slot {height: 16px;}
+.weekly-calendar .fc-timegrid-slot {height: 12px;}
+@media (max-height: 1000px) { .weekly-calendar .fc-timegrid-slot {height: 8px;} }
 .weekly-calendar .fc-timegrid-slot-label {font-family: var(--font-mono); font-size: 11px; color: var(--muted-foreground);}
 .weekly-calendar .fc-timegrid-axis-cushion {font-size: 11px; color: var(--muted-foreground);}
 .weekly-calendar .fc-timegrid-event {border-radius: 4px; box-shadow: none;}
 .weekly-calendar .weekly-shift {border-color: var(--surface); color: var(--primary-foreground); cursor: grab;}
+.weekly-calendar .weekly-shift.bg-hospital-emerald {background-color: var(--hospital-emerald);}
+.weekly-calendar .weekly-shift.bg-hospital-sage {background-color: var(--hospital-sage);}
+.weekly-calendar .weekly-shift.bg-hospital-olive {background-color: var(--hospital-olive);}
+.weekly-calendar .weekly-shift.bg-hospital-teal {background-color: var(--hospital-teal);}
+.weekly-calendar .weekly-shift.bg-hospital-blue {background-color: var(--hospital-blue);}
+.weekly-calendar .weekly-shift.bg-hospital-gray {background-color: var(--hospital-gray);}
+.weekly-calendar .weekly-shift.bg-hospital-gold {background-color: var(--hospital-gold);}
+.weekly-calendar .weekly-shift.bg-hospital-cocoa {background-color: var(--hospital-cocoa);}
+.weekly-calendar .weekly-shift.bg-hospital-rose {background-color: var(--hospital-rose);}
+.weekly-calendar .weekly-shift.bg-hospital-plum {background-color: var(--hospital-plum);}
 .weekly-calendar .weekly-shift .fc-event-main {color: var(--primary-foreground); padding: 4px;}
 .weekly-calendar .weekly-pending {background: var(--destructive);}
 .weekly-calendar .fc-event-title {white-space: normal; overflow-wrap: anywhere; font-weight: 500;}
