@@ -3,6 +3,7 @@ import { resolveTimes, endsNextDay, addHours, type TimeRange } from "@/lib/shift
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useFinancialPreference } from "@/hooks/use-financial-preference";
 import type { ScheduleChange } from "@/lib/weekly-schedule";
+import { compareShiftStart } from "@/lib/monthly-schedule";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   addMonths,
@@ -673,7 +674,7 @@ function Calendar({
         ))}
         {days.map((day) => {
           const ds = format(day, "yyyy-MM-dd");
-          const dayShifts = shifts.filter((s) => s.shift_date === ds);
+          const dayShifts = shifts.filter((s) => s.shift_date === ds).sort(compareShiftStart);
           const mark = dayMarks[ds] ?? null;
           return (
             <div
