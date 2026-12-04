@@ -19,6 +19,26 @@ type Props = {
   onSave: (shift: Shift, change: ScheduleChange) => Promise<void>;
 };
 
+type TimeMark = { hour: number; minute: number };
+type LabelArg = { date: TimeMark };
+type EventArg = { start: TimeMark; end?: TimeMark };
+type HeaderArg = { date: { marker: Date } };
+
+function clock(mark: TimeMark) {
+  const hours = String(mark.hour).padStart(2, "0");
+  return mark.minute ? `${hours}h${String(mark.minute).padStart(2, "0")}` : `${hours}h`;
+}
+
+const hourLabel = (arg: LabelArg) => clock(arg.date);
+
+const eventTime = (arg: EventArg) =>
+  arg.end ? `${clock(arg.start)} – ${clock(arg.end)}` : clock(arg.start);
+
+const dayHeader = (arg: HeaderArg) =>
+  new Intl.DateTimeFormat("pt-BR", { weekday: "short", day: "numeric", timeZone: "UTC" })
+    .format(arg.date.marker)
+    .replace(".", "");
+
 export function WeeklyCalendar({ date, shifts, hospitals, types, colors, onEdit, onNewDate, onSave }: Props) {
   const calendar = useRef<FullCalendar>(null);
   const container = useRef<HTMLDivElement>(null);
@@ -84,9 +104,9 @@ export function WeeklyCalendar({ date, shifts, hospitals, types, colors, onEdit,
         slotDuration="00:30:00"
         snapDuration={`00:${SNAP_MINUTES}:00`}
         slotLabelInterval="01:00:00"
-        slotLabelFormat={{ hour: "2-digit", minute: "2-digit", hour12: false }}
-        eventTimeFormat={{ hour: "2-digit", minute: "2-digit", hour12: false }}
-        dayHeaderFormat={{ weekday: "short", day: "numeric" }}
+        slotLabelFormat={hourLabel}
+        eventTimeFormat={eventTime}
+        dayHeaderFormat={dayHeader}
         slotMinTime="00:00:00"
         slotMaxTime="24:00:00"
         scrollTime="00:00:00"

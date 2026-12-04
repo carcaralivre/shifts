@@ -11,7 +11,10 @@
 @layer base{*{border-color:var(--border)}body{margin:0;background:var(--background);color:var(--foreground);font-family:var(--font-sans)}button,input{letter-spacing:0}.font-display{font-family:var(--font-display)}.font-mono{font-family:var(--font-mono)}}
 
 .weekly-calendar {
-  --fc-border-color: var(--border);
+  --fc-border-color: color-mix(in oklab, var(--border) 60%, transparent);
+  --grid-line: color-mix(in oklab, var(--border) 55%, transparent);
+  --grid-line-minor: color-mix(in oklab, var(--border) 26%, transparent);
+  --grid-sep: var(--border);
   --fc-page-bg-color: var(--surface);
   --fc-neutral-bg-color: var(--surface-raised);
   --fc-today-bg-color: var(--surface-raised);
@@ -21,6 +24,12 @@
   --fc-highlight-color: var(--surface-raised);
 }
 .weekly-calendar .fc {font-size: 12px; background: var(--surface);}
+.weekly-calendar .fc-timegrid-slot:not(.fc-timegrid-slot-minor) {border-top-color: var(--grid-line);}
+.weekly-calendar .fc-timegrid-slot-minor {border-top-color: var(--grid-line-minor);}
+.weekly-calendar .fc-timegrid-slot-lane {border-left-color: transparent; border-right-color: transparent;}
+.weekly-calendar .fc-timegrid-slot-label {border-right-color: var(--grid-sep);}
+.weekly-calendar .fc-timegrid-col, .weekly-calendar .fc-col-header-cell {border-left-color: var(--grid-sep); border-right-color: var(--grid-sep);}
+.weekly-calendar .fc-col-header-cell {border-bottom-color: var(--grid-sep);}
 .weekly-calendar .fc-col-header-cell {padding: 8px 0; font-weight: 500;}
 .weekly-calendar .fc-col-header-cell.fc-day-today {color: var(--primary);}
 .weekly-calendar .fc-timegrid-slot {height: 12px; line-height: 8px;}
