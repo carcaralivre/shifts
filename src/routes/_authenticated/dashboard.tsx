@@ -1,8 +1,11 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { resolveTimes, endsNextDay, type TimeRange } from "@/lib/shift-time";
+import { ClientOnly, createFileRoute, useNavigate } from "@tanstack/react-router";
+import { resolveTimes, endsNextDay, addHours, type TimeRange } from "@/lib/shift-time";
+import { useIsMobile } from "@/hooks/use-mobile";
+import type { ScheduleChange } from "@/lib/weekly-schedule";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   addMonths,
+  addDays,
   eachDayOfInterval,
   endOfMonth,
   format,
@@ -10,10 +13,11 @@ import {
   isSameMonth,
   parseISO,
   startOfMonth,
+  startOfWeek,
   subMonths,
 } from "date-fns";
 import { ptBR } from "date-fns/locale";
-import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useState, type FormEvent, type ReactNode } from "react";
 import {
   ArrowLeftRight,
   CalendarDays,
@@ -27,6 +31,8 @@ import {
   Loader2,
   LogOut,
   Pencil,
+  PanelRightClose,
+  PanelRightOpen,
   Plus,
   Settings,
   Trash2,
@@ -57,6 +63,7 @@ import {
   archiveHospital,
   saveHospital,
   saveShift,
+  updateShiftSchedule,
   saveShifts,
   saveShiftType,
   toggleDayMark,
@@ -67,6 +74,8 @@ import {
   type ShiftPeriod,
   type ShiftType,
 } from "@/lib/medical-data";
+
+const WeeklyCalendar = lazy(() => import("@/components/weekly-calendar").then((module) => ({ default: module.WeeklyCalendar })));
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({
@@ -167,11 +176,30 @@ function Dashboard() {
   const shifts = data?.shifts ?? [];
   const [section, setSection] = useState<"agenda" | "settings">("agenda");
   const [scheduleMonth, setScheduleMonth] = useState(startOfMonth(new Date()));
+  const [weekDate, setWeekDate] = useState(new Date());
+  const [scheduleView, setScheduleView] = useState<"month" | "week">("month");
+  const [financialOpen, setFinancialOpen] = useState(true);
+  const isMobile = useIsMobile();
+  const weekStart = startOfWeek(weekDate, { weekStartsOn: 0 });
+  useEffect(() => {
+    if (isMobile && scheduleView === "week") {
+      setScheduleView("month");
+      setFinancialOpen(true);
+    }
+  }, [isMobile, scheduleView]);
+  function changeScheduleView(view: "month" | "week") {
+    if (view === scheduleView) return;
+    if (view === "week") setWeekDate(isSameMonth(scheduleMonth, new Date()) ? new Date() : scheduleMonth);
+    else setScheduleMonth(startOfMonth(weekDate));
+    setScheduleView(view);
+    setFinancialOpen(view === "month");
+  }
   const [paymentMonth, setPaymentMonth] = useState(startOfMonth(new Date()));
   const [finMode, setFinMode] = useState<"pay" | "gen">("pay");
   const [shiftOpen, setShiftOpen] = useState(false);
   const [editingShift, setEditingShift] = useState<Shift | null>(null);
   const [newShiftDate, setNewShiftDate] = useState<string | null>(null);
+  const [newShiftTime, setNewShiftTime] = useState<string | null>(null);
   const [hospitalOpen, setHospitalOpen] = useState(false);
   const [typeOpen, setTypeOpen] = useState(false);
   const [editingHospital, setEditingHospital] = useState<Hospital | null>(null);
@@ -183,6 +211,21 @@ function Dashboard() {
   } | null>(null);
   const [feedStatus, setFeedStatus] = useState<"idle" | "copying" | "copied" | "error">("idle");
   const refresh = () => qc.invalidateQueries({ queryKey: ["medical-data"] });
+  async function saveWeeklySchedule(shift: Shift, change: ScheduleChange) {
+    await qc.cancelQueries({ queryKey: ["medical-data"] });
+    qc.setQueryData<Awaited<ReturnType<typeof loadMedicalData>>>(["medical-data"], (old) =>
+      old ? { ...old, shifts: old.shifts.map((s) => s.id === shift.id ? { ...s, ...change } : s) } : old,
+    );
+    try {
+      await updateShiftSchedule(shift.id, change);
+    } catch (cause) {
+      qc.setQueryData<Awaited<ReturnType<typeof loadMedicalData>>>(["medical-data"], (old) =>
+        old ? { ...old, shifts: old.shifts.map((s) => s.id === shift.id ? shift : s) } : old,
+      );
+      throw cause;
+    }
+    await refresh();
+  }
   const { data: goals = [] } = useQuery({ queryKey: ["revenue-goals"], queryFn: loadRevenueGoals });
   const defaultGoal = goals.find((g) => g.month === "default")?.amount ?? null;
   const monthKey = format(paymentMonth, "yyyy-MM");
@@ -202,7 +245,7 @@ function Dashboard() {
   const receivableGroups = hospitals
     .map((h) => ({ hospital: h, items: receivables.filter((s) => s.hospital_id === h.id) }))
     .filter((g) => g.items.length)
-    .sort((a, b) => a.items[0]!.shift_date.localeCompare(b.items[0]!.shift_date));
+    .sort((a, b) => (a.items[0]?.shift_date ?? "").localeCompare(b.items[0]?.shift_date ?? ""));
   const [openGroups, setOpenGroups] = useState<string[]>([]);
   const [monthListOpen, setMonthListOpen] = useState(false);
   const { data: dayMarks = {} } = useQuery({ queryKey: ["day-marks"], queryFn: loadDayMarks });
@@ -281,17 +324,18 @@ function Dashboard() {
       <div className="mx-auto max-w-[1200px]">
         <main className="min-w-0 p-3 sm:p-6">
           {section === "agenda" ? (
-            <div className="grid gap-6 lg:grid-cols-[1.35fr_0.85fr]">
+            <div className={`grid gap-6 ${financialOpen ? "lg:grid-cols-[1.35fr_0.85fr]" : "grid-cols-1"}`}>
               <section className="min-w-0">
                 <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <h1 className="font-display text-2xl font-semibold">Agenda de plantões</h1>
-                    <p className="mt-1 text-sm text-muted-foreground">Sua escala mensal por hospital.</p>
+                    <p className="mt-1 text-sm text-muted-foreground">Sua escala {scheduleView === "week" ? "semanal" : "mensal"} por hospital.</p>
                   </div>
                   <Button
                     onClick={() => {
                       setEditingShift(null);
                       setNewShiftDate(null);
+                      setNewShiftTime(null);
                       setShiftOpen(true);
                     }}
                     disabled={!hospitals.length || !shiftTypes.length}
@@ -300,7 +344,26 @@ function Dashboard() {
                     Novo plantão
                   </Button>
                 </div>
-                <MonthNav date={scheduleMonth} setDate={setScheduleMonth} />
+                <div className="flex flex-wrap items-center gap-2">
+                  <div className="min-w-0 flex-1">
+                    {scheduleView === "month" ? <MonthNav date={scheduleMonth} setDate={setScheduleMonth} /> : (
+                      <div className="flex h-11 items-center justify-between rounded-lg border bg-surface px-2">
+                        <Button variant="ghost" size="icon" aria-label="Semana anterior" onClick={() => setWeekDate(addDays(weekDate, -7))}><ChevronLeft strokeWidth={1.5} /></Button>
+                        <span className="text-sm font-medium">{format(weekStart, "dd/MM")} – {format(addDays(weekStart, 6), "dd/MM/yyyy")}</span>
+                        <Button variant="ghost" size="icon" aria-label="Próxima semana" onClick={() => setWeekDate(addDays(weekDate, 7))}><ChevronRight strokeWidth={1.5} /></Button>
+                      </div>
+                    )}
+                  </div>
+                  {scheduleView === "week" && <Button variant="outline" className="h-11" onClick={() => setWeekDate(new Date())}>Hoje</Button>}
+                  <div className="hidden h-11 items-center rounded-lg border bg-surface p-1 md:flex" role="group" aria-label="Visão da agenda">
+                    <Button variant={scheduleView === "month" ? "secondary" : "ghost"} size="sm" aria-pressed={scheduleView === "month"} onClick={() => changeScheduleView("month")}>Mês</Button>
+                    <Button variant={scheduleView === "week" ? "secondary" : "ghost"} size="sm" aria-pressed={scheduleView === "week"} onClick={() => changeScheduleView("week")}>Semana</Button>
+                  </div>
+                  <Button variant="outline" className="h-11" aria-label={financialOpen ? "Recolher painel financeiro" : "Mostrar painel financeiro"} aria-expanded={financialOpen} title={financialOpen ? "Recolher painel financeiro" : "Mostrar painel financeiro"} onClick={() => setFinancialOpen((open) => !open)}>
+                    {financialOpen ? <PanelRightClose strokeWidth={1.5} /> : <PanelRightOpen strokeWidth={1.5} />}
+                    <span className={financialOpen ? "sm:hidden" : ""}>{finMode === "pay" ? "Recebimentos" : "Geração"}</span>
+                  </Button>
+                </div>
                 {hospitals.length > 1 && (
                   <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Filtrar hospitais">
                     {hospitals.map((h) => {
@@ -325,7 +388,22 @@ function Dashboard() {
                     })}
                   </div>
                 )}
-                <Calendar
+                {scheduleView === "week" ? (
+                  <ClientOnly fallback={<div className="mt-4 h-160 animate-pulse rounded-lg bg-surface-raised" />}>
+                    <Suspense fallback={<div className="mt-4 h-160 animate-pulse rounded-lg bg-surface-raised" />}>
+                      <WeeklyCalendar
+                        date={format(weekDate, "yyyy-MM-dd")}
+                        shifts={shifts.filter((s) => !hiddenHospitals.includes(s.hospital_id))}
+                        hospitals={hospitals}
+                        types={shiftTypes}
+                        colors={colors}
+                        onEdit={(s) => { setEditingShift(s); setShiftOpen(true); }}
+                        onNewDate={(date, time) => { setEditingShift(null); setNewShiftDate(date); setNewShiftTime(time); setShiftOpen(true); }}
+                        onSave={saveWeeklySchedule}
+                      />
+                    </Suspense>
+                  </ClientOnly>
+                ) : <Calendar
                   month={scheduleMonth}
                   shifts={monthly}
                   hospitals={hospitals}
@@ -337,12 +415,13 @@ function Dashboard() {
                   onNewDay={(ds) => {
                     setEditingShift(null);
                     setNewShiftDate(ds);
+                    setNewShiftTime(null);
                     setShiftOpen(true);
                   }}
                   onToggleMark={(ds, marked) => {
                     toggleMark(ds, marked);
                   }}
-                />
+                />}
                 <div className="mt-6">
                   <button
                     type="button"
@@ -381,7 +460,7 @@ function Dashboard() {
                   )}
                 </div>
               </section>
-              <aside className="min-w-0 border-t pt-6 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0">
+              {financialOpen && <aside className="min-w-0 border-t pt-6 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0" aria-label="Painel financeiro">
                 <div className="mb-5">
                   <div className="flex items-center justify-between gap-3">
                     <h2 className="font-display text-2xl font-semibold">
@@ -397,6 +476,7 @@ function Dashboard() {
                       <ArrowLeftRight strokeWidth={1.5} />
                       {finMode === "pay" ? "Geração" : "Recebimentos"}
                     </Button>
+                    <Button variant="ghost" size="icon" aria-label="Recolher recebimentos e geração" title="Recolher painel financeiro" onClick={() => setFinancialOpen(false)}><PanelRightClose strokeWidth={1.5} /></Button>
                   </div>
                   <p className="mt-1 text-sm text-muted-foreground">
                     {finMode === "pay" ? "Conforme a regra de cada hospital." : "Quanto você trabalhou no mês."}
@@ -438,7 +518,7 @@ function Dashboard() {
                     <Empty text={finMode === "pay" ? "Nenhum recebimento previsto." : "Nenhum plantão neste mês."} />
                   )}
                 </div>
-              </aside>
+              </aside>}
             </div>
           ) : (
             <SettingsView
@@ -471,6 +551,7 @@ function Dashboard() {
         onOpenChange={setShiftOpen}
         shift={editingShift}
         initialDate={newShiftDate ?? undefined}
+        initialStartTime={newShiftTime}
         hospitals={hospitals}
         types={shiftTypes}
         onSaved={refresh}
@@ -934,6 +1015,7 @@ function ShiftDialog({
   onOpenChange,
   shift,
   initialDate,
+  initialStartTime,
   hospitals,
   types,
   onSaved,
@@ -943,6 +1025,7 @@ function ShiftDialog({
   onOpenChange: (v: boolean) => void;
   shift: Shift | null;
   initialDate?: string | undefined;
+  initialStartTime: string | null;
   hospitals: Hospital[];
   types: ShiftType[];
   onSaved: () => Promise<unknown>;
@@ -969,6 +1052,9 @@ function ShiftDialog({
     const nextTypes = types.filter(
       (t) => shift?.shift_type_id === t.id || (!t.archived && t.hospital_id === nextHospital),
     );
+    if (!shift && initialStartTime) {
+      setCustomTimes({ start: initialStartTime, end: addHours(initialStartTime, nextTypes[0]?.hours ?? 1) });
+    }
     setHospitalId(nextHospital);
     setTypeId(shift?.shift_type_id ?? nextTypes[0]?.id ?? "");
     setDates([shift?.shift_date ?? initialDate ?? format(new Date(), "yyyy-MM-dd")]);
@@ -976,7 +1062,7 @@ function ShiftDialog({
     setPending(shift?.is_pending ?? false);
     setSaving(false);
     setError("");
-  }, [open, shift, initialDate, hospitals, types]);
+  }, [open, shift, initialDate, initialStartTime, hospitals, types]);
   function chooseHospital(id: string) {
     setHospitalId(id);
     setTypeId(types.find((t) => !t.archived && t.hospital_id === id)?.id ?? "");

@@ -46,6 +46,10 @@ export async function saveShifts(values: Array<Omit<Shift, "id" | "created_at">>
   const result = await supabase.from("shifts").insert(payload);
   if (result.error) throw result.error;
 }
+export async function updateShiftSchedule(id: string, value: { shift_date: string; start_time: string | null; end_time: string | null }) {
+  const result = await supabase.from("shifts").update(value).eq("id", id).select("id").single();
+  if (result.error) throw result.error;
+}
 export async function archiveShiftType(id: string) {
   const result = await supabase.from("shift_types").update({ archived: true }).eq("id", id);
   if (result.error) throw result.error;

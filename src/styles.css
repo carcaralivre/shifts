@@ -9,3 +9,32 @@
 }
 :root{--background:hsl(150 20% 96%);--foreground:hsl(150 18% 12%);--surface:hsl(145 17% 98%);--surface-raised:hsl(148 15% 92%);--border:hsl(148 14% 84%);--primary:hsl(156 40% 42%);--primary-foreground:hsl(150 20% 98%);--muted-foreground:hsl(150 8% 40%);--destructive:hsl(2 52% 43%);--sidebar:hsl(156 35% 22%);--sidebar-foreground:hsl(150 20% 96%);--sidebar-muted:hsl(153 16% 72%);--sidebar-accent:hsl(156 30% 27%);--sidebar-border:hsl(155 25% 31%);--hospital-emerald:hsl(156 40% 42%);--hospital-sage:hsl(115 19% 52%);--hospital-blue:hsl(205 35% 51%);--hospital-gold:hsl(42 49% 53%);--hospital-rose:hsl(268 24% 62%);--hospital-teal:hsl(184 32% 45%);--hospital-gray:hsl(150 4% 50%);--hospital-cocoa:hsl(22 32% 50%);--hospital-olive:hsl(76 28% 46%);--hospital-plum:hsl(312 26% 55%)}
 @layer base{*{border-color:var(--border)}body{margin:0;background:var(--background);color:var(--foreground);font-family:var(--font-sans)}button,input{letter-spacing:0}.font-display{font-family:var(--font-display)}.font-mono{font-family:var(--font-mono)}}
+
+.weekly-calendar {
+  --fc-border-color: var(--border);
+  --fc-page-bg-color: var(--surface);
+  --fc-neutral-bg-color: var(--surface-raised);
+  --fc-today-bg-color: var(--surface-raised);
+  --fc-now-indicator-color: var(--primary);
+  --fc-event-border-color: var(--border);
+  --fc-event-text-color: var(--primary-foreground);
+  --fc-highlight-color: var(--surface-raised);
+}
+.weekly-calendar .fc {font-size: 12px; background: var(--surface);}
+.weekly-calendar .fc-col-header-cell {padding: 8px 0; font-weight: 500;}
+.weekly-calendar .fc-col-header-cell.fc-day-today {color: var(--primary);}
+.weekly-calendar .fc-timegrid-slot {height: 24px;}
+.weekly-calendar .fc-timegrid-slot-label {font-family: var(--font-mono); font-size: 11px; color: var(--muted-foreground);}
+.weekly-calendar .fc-timegrid-axis-cushion {font-size: 11px; color: var(--muted-foreground);}
+.weekly-calendar .fc-timegrid-event {border-radius: 4px; box-shadow: none;}
+.weekly-calendar .weekly-shift {border-color: var(--surface); color: var(--primary-foreground); cursor: grab;}
+.weekly-calendar .weekly-shift .fc-event-main {color: var(--primary-foreground); padding: 4px;}
+.weekly-calendar .weekly-pending {background: var(--destructive);}
+.weekly-calendar .fc-event-title {white-space: normal; overflow-wrap: anywhere; font-weight: 500;}
+.weekly-calendar .fc-event-time {font-family: var(--font-mono); font-size: 11px; white-space: normal;}
+.weekly-calendar .fc-event:focus-visible {outline: 2px solid var(--foreground); outline-offset: 2px;}
+.weekly-calendar .fc-event-resizer {height: 8px;}
+.weekly-calendar .fc-event-mirror {opacity: .8; cursor: grabbing;}
+.weekly-calendar .fc-scrollgrid {border-radius: 8px; overflow: hidden;}
+.weekly-calendar .fc-timegrid-slot-lane:hover {background: var(--surface-raised);}
+@media (prefers-reduced-motion: reduce) { .weekly-calendar .fc-event {transition: none;} }
