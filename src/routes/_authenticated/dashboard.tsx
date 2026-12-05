@@ -520,7 +520,7 @@ function Dashboard() {
                   }}
                 />}
               </section>
-              {!financialOpen && <Button
+              {portalReady && !financialOpen && createPortal(<Button
                 variant="ghost"
                 size="icon"
                 className="fixed right-0 top-[calc(50vh-16px)] z-30 hidden h-8 w-6 rounded-l-full rounded-r-none bg-surface text-muted-foreground md:inline-flex"
@@ -528,7 +528,7 @@ function Dashboard() {
                 aria-expanded={false}
                 title="Mostrar painel financeiro"
                 onClick={toggleFinancialOpen}
-              ><ChevronLeft strokeWidth={1.5} /></Button>}
+              ><ChevronLeft strokeWidth={1.5} /></Button>, document.body)}
               <aside ref={panelRef} className={`relative min-w-0 md:border-l md:pl-6 ${mobilePanel === "agenda" ? "hidden" : "block"} ${financialOpen ? "md:block" : "md:hidden"}`} aria-label="Painel financeiro">
                 {portalReady && financialOpen && createPortal(<Button
                   variant="ghost"
