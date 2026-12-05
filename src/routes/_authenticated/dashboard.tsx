@@ -3,6 +3,7 @@ import { ClientOnly, createFileRoute, useNavigate } from "@tanstack/react-router
 import { resolveTimes, endsNextDay, addHours, timeRangeLabel, type TimeRange } from "@/lib/shift-time";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useFinancialPreference } from "@/hooks/use-financial-preference";
+import { useAmountVisibility } from "@/hooks/use-amount-visibility";
 import { weekOfYear, type ScheduleChange } from "@/lib/weekly-schedule";
 import { compareShiftStart } from "@/lib/monthly-schedule";
 import { nextDayMark } from "@/lib/day-marks";
@@ -33,6 +34,8 @@ import {
   ChevronsUpDown,
   ChevronUp,
   Copy,
+  Eye,
+  EyeOff,
   Filter,
   Loader2,
   LogOut,
@@ -136,6 +139,13 @@ const brlCompact = (v: number) => {
   const thousands = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 1 }).format(v / 1000);
   return `R$${thousands.replace(/,0$/, "")}K`;
 };
+function Amount({ hidden, children }: { hidden: boolean; children: ReactNode }) {
+  return (
+    <span aria-hidden={hidden} className={hidden ? "select-none blur-[6px]" : ""}>
+      {children}
+    </span>
+  );
+}
 const monthLabel = (d: Date) => format(d, "MMMM yyyy", { locale: ptBR });
 const periodEmoji = (period: ShiftPeriod | null) => (period === "day" ? "☀️" : period === "night" ? "🌙" : "");
 const shiftHours = (name: string | undefined) => {
@@ -192,6 +202,7 @@ function Dashboard() {
   const [scheduleView, setScheduleView] = useState<"month" | "week">("month");
   const [mobilePanel, setMobilePanel] = useState<"agenda" | "financial">("agenda");
   const { financialOpen, toggleFinancialOpen } = useFinancialPreference(scheduleView);
+  const { amountsHidden, toggleAmountsVisibility } = useAmountVisibility();
   const isMobile = useIsMobile();
   const weekStart = startOfWeek(weekDate, { weekStartsOn: 0 });
   useEffect(() => {
@@ -361,6 +372,19 @@ function Dashboard() {
                 </p>
               </div>
               <div className="flex shrink-0 items-center gap-2">
+                {mobilePanel === "financial" && (
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    className="size-11"
+                    aria-label={amountsHidden ? "Mostrar valores" : "Ocultar valores"}
+                    aria-pressed={!amountsHidden}
+                    title={amountsHidden ? "Mostrar valores" : "Ocultar valores"}
+                    onClick={toggleAmountsVisibility}
+                  >
+                    {amountsHidden ? <EyeOff strokeWidth={1.5} /> : <Eye strokeWidth={1.5} />}
+                  </Button>
+                )}
                 <Button
                   variant="outline"
                   size="icon"
@@ -526,16 +550,29 @@ function Dashboard() {
                     <h2 className="hidden font-display text-2xl font-semibold md:block">
                       {finMode === "pay" ? "Recebimentos" : "Geração"}
                     </h2>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="min-h-11 sm:min-h-9"
-                      aria-label={finMode === "pay" ? "Ver geração do mês" : "Ver recebimentos do mês"}
-                      onClick={() => setFinMode((m) => (m === "pay" ? "gen" : "pay"))}
-                    >
-                      <ArrowLeftRight strokeWidth={1.5} />
-                      {finMode === "pay" ? "Geração" : "Recebimentos"}
-                    </Button>
+                    <div className="flex items-center gap-2">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="min-h-11 sm:min-h-9"
+                        aria-label={amountsHidden ? "Mostrar valores" : "Ocultar valores"}
+                        aria-pressed={!amountsHidden}
+                        title={amountsHidden ? "Mostrar valores" : "Ocultar valores"}
+                        onClick={toggleAmountsVisibility}
+                      >
+                        {amountsHidden ? <EyeOff strokeWidth={1.5} /> : <Eye strokeWidth={1.5} />}
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="min-h-11 sm:min-h-9"
+                        aria-label={finMode === "pay" ? "Ver geração do mês" : "Ver recebimentos do mês"}
+                        onClick={() => setFinMode((m) => (m === "pay" ? "gen" : "pay"))}
+                      >
+                        <ArrowLeftRight strokeWidth={1.5} />
+                        {finMode === "pay" ? "Geração" : "Recebimentos"}
+                      </Button>
+                    </div>
                   </div>
                   <p className="mt-1 hidden text-sm text-muted-foreground md:block">
                     {finMode === "pay" ? "Conforme a regra de cada hospital." : "Quanto você trabalhou no mês."}
@@ -544,13 +581,14 @@ function Dashboard() {
                 <MonthNav date={paymentMonth} setDate={setPaymentMonth} minDate={new Date(2026, 8, 1)} />
                 <div className="mt-4 rounded-xl bg-sidebar p-5 text-sidebar-foreground">
                   <p className="text-sm text-sidebar-muted">{finMode === "pay" ? "Total previsto" : "Total gerado"}</p>
-                  <p className="mt-2 font-mono text-3xl font-semibold">{brl(total)}</p>
+                  <p className="mt-2 font-mono text-3xl font-semibold"><Amount hidden={amountsHidden}>{brl(total)}</Amount></p>
                   <p className="mt-3 text-xs text-sidebar-muted">
                     {finMode === "pay" ? "Pagamento em" : "Plantões de"} {monthLabel(paymentMonth)}
                   </p>
                   <GoalLine
                     key={monthKey}
                     total={total}
+                    hidden={amountsHidden}
                     goal={monthGoal ?? defaultGoal}
                     custom={monthGoal !== null}
                     onSave={(v) => setGoal(monthKey, v)}
@@ -569,6 +607,7 @@ function Dashboard() {
                         )
                       }
                       showReceived={finMode === "pay"}
+                      hideAmounts={amountsHidden}
                       received={paymentsReceived.includes(`${hospital.id}:${monthKey}`)}
                       onToggleReceived={() => toggleReceived(hospital.id, monthKey)}
                     />
@@ -807,6 +846,7 @@ function PaymentGroup({
   showReceived = false,
   received = false,
   onToggleReceived,
+  hideAmounts = false,
 }: {
   hospital: Hospital;
   items: Shift[];
@@ -815,6 +855,7 @@ function PaymentGroup({
   showReceived?: boolean;
   received?: boolean;
   onToggleReceived?: () => void;
+  hideAmounts?: boolean;
 }) {
   const sum = items.reduce((acc, s) => acc + Number(s.base_amount) + Number(s.variable_amount), 0);
   return (
@@ -832,7 +873,7 @@ function PaymentGroup({
           />
           <span className={`size-3 shrink-0 rounded-full ${colors[hospital.color]}`} />
           <span className="min-w-0 flex-1 truncate text-sm font-medium">{hospital.name}</span>
-          <span className="shrink-0 font-mono text-sm font-semibold">{brl(sum)}</span>
+          <span className="shrink-0 font-mono text-sm font-semibold"><Amount hidden={hideAmounts}>{brl(sum)}</Amount></span>
         </button>
         {showReceived && (
           <button
@@ -854,11 +895,11 @@ function PaymentGroup({
       {open && (
         <div className="px-4 pb-2">
           {items.map((s) => (
-            <PaymentRow key={s.id} shift={s} hospital={hospital} showHospital={false} />
+            <PaymentRow key={s.id} shift={s} hospital={hospital} showHospital={false} hideAmounts={hideAmounts} />
           ))}
           <p className="border-t py-2 text-right text-xs text-muted-foreground">
             {items.length === 1 ? "1 plantão" : `${items.length} plantões`} ·{" "}
-            <span className="font-mono">{brl(sum)}</span>
+            <span className="font-mono"><Amount hidden={hideAmounts}>{brl(sum)}</Amount></span>
           </p>
         </div>
       )}
@@ -870,10 +911,12 @@ function PaymentRow({
   shift,
   hospital,
   showHospital = true,
+  hideAmounts = false,
 }: {
   shift: Shift;
   hospital: Hospital | undefined;
   showHospital?: boolean;
+  hideAmounts?: boolean;
 }) {
   const period = periodEmoji(shift.shift_period);
   const dateText = `Plantão em ${format(parseISO(shift.shift_date), "dd/MM/yyyy")}`;
@@ -890,12 +933,12 @@ function PaymentRow({
           {showHospital && <p className="mt-1 text-xs text-muted-foreground">{dateText}</p>}
         </div>
         <p className="font-mono text-sm font-medium">
-          {brl(Number(shift.base_amount) + Number(shift.variable_amount))}
+          <Amount hidden={hideAmounts}>{brl(Number(shift.base_amount) + Number(shift.variable_amount))}</Amount>
         </p>
       </div>
       <div className="mt-2 flex gap-4 text-xs text-muted-foreground">
-        <span>Fixo {brl(Number(shift.base_amount))}</span>
-        <span>Variável {brl(Number(shift.variable_amount))}</span>
+        <span>Fixo <Amount hidden={hideAmounts}>{brl(Number(shift.base_amount))}</Amount></span>
+        <span>Variável <Amount hidden={hideAmounts}>{brl(Number(shift.variable_amount))}</Amount></span>
       </div>
     </article>
   );
@@ -2134,11 +2177,13 @@ function GoalLine({
   goal,
   custom,
   onSave,
+  hidden = false,
 }: {
   total: number;
   goal: number | null;
   custom: boolean;
   onSave: (v: number | null) => Promise<void>;
+  hidden?: boolean;
 }) {
   const [editing, setEditing] = useState(false);
   const [text, setText] = useState(custom && goal !== null ? String(goal).replace(".", ",") : "");
@@ -2193,13 +2238,13 @@ function GoalLine({
           </div>
           <div className="mt-2 flex items-center justify-between gap-2">
             <span>
-              Meta <span className="font-mono">{brlWhole(goal)}</span>
+              Meta <span className="font-mono"><Amount hidden={hidden}>{brlWhole(goal)}</Amount></span>
               {custom ? " · deste mês" : ""}
             </span>
             <span className="flex items-center gap-1">
               {remaining > 0 ? (
                 <>
-                  Faltam <span className="font-mono">{brlWhole(remaining)}</span>
+                  Faltam <span className="font-mono"><Amount hidden={hidden}>{brlWhole(remaining)}</Amount></span>
                 </>
               ) : (
                 "Meta atingida"

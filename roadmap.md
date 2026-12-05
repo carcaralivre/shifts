@@ -25,3 +25,7 @@
 # Alternância no celular
 - [x] Adicionar botão de dinheiro/calendário à esquerda do + e exibir apenas agenda ou recebimentos no celular.
 - [x] Conferir alternância, meses independentes e controles do computador.
+
+# Valores protegidos
+- [x] Recebimentos abrem com os valores borrados, botão de olho revela e a escolha fica salva por usuário.
+- [x] Conferir borrão, revelação, escolha após recarregar e visual no celular e no computador.
