@@ -76,3 +76,4 @@
 .weekly-calendar .fc-timegrid-col.weekly-day-red, .weekly-calendar .fc-col-header-cell.weekly-day-red {background: var(--day-mark-red);}
 .weekly-calendar .fc-timegrid-col.weekly-day-red.weekly-day-hover, .weekly-calendar .fc-col-header-cell.weekly-day-red.weekly-day-hover {background: var(--day-mark-red-hover);}
 @media (prefers-reduced-motion: reduce) { .weekly-calendar .fc-event {transition: none;} }
+.weekly-calendar .fc-scroller-liquid-absolute {overflow: hidden !important;}

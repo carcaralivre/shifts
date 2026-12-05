@@ -17,3 +17,4 @@
 - Persist explicit start/end times on every shift; a database trigger resolves legacy writes from type/period defaults so older published clients remain compatible with required schedule columns.
 - Keep monthly calendar start-time ordering in a pure comparator separate from list sorting, so changing calendar order does not change other views.
 - Share the day-mark query, save callback and cycle between month and week; both views edit the same date markings without affecting shifts.
+- Size the month grid and weekly calendar on desktop with useFillHeight (measured viewport bottom), because the filter row and header heights vary and fixed calc offsets caused page and inner scroll.

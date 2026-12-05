@@ -1,3 +1,4 @@
+import { useFillHeight } from "@/hooks/use-fill-height";
 import FullCalendar from "@fullcalendar/react";
 import timeGridPlugin from "@fullcalendar/timegrid";
 import interactionPlugin from "@fullcalendar/interaction";
@@ -50,7 +51,7 @@ const dayHeader = (arg: HeaderArg) => {
 
 export function WeeklyCalendar({ date, shifts, hospitals, types, colors, dayMarks, onToggleMark, onEdit, onNewDate, onSave }: Props) {
   const calendar = useRef<FullCalendar>(null);
-  const container = useRef<HTMLDivElement>(null);
+  const container = useFillHeight<HTMLDivElement>(24);
   const [saving, setSaving] = useState(false);
   const [status, setStatus] = useState("");
   const [error, setError] = useState(false);
@@ -118,7 +119,7 @@ export function WeeklyCalendar({ date, shifts, hospitals, types, colors, dayMark
   return (
     <div
       ref={container}
-      className="weekly-calendar mt-4 flex h-[max(360px,calc(100dvh-248px))] min-w-0 flex-col rounded-xl border bg-surface p-3 sm:p-4"
+      className="weekly-calendar mt-4 flex min-w-0 flex-col rounded-xl border bg-surface p-3 sm:p-4"
       onMouseMove={(event) => setHoveredDay(dayAtPoint(event.target, event.clientX, event.clientY))}
       onMouseLeave={() => setHoveredDay(null)}
       onContextMenu={(event) => {

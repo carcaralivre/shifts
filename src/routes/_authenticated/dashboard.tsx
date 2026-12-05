@@ -1,3 +1,4 @@
+import { useFillHeight } from "@/hooks/use-fill-height";
 import { ClientOnly, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { resolveTimes, endsNextDay, addHours, timeRangeLabel, type TimeRange } from "@/lib/shift-time";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -607,9 +608,9 @@ function MonthNav({ date, setDate, minDate }: { date: Date; setDate: (d: Date) =
   );
 }
 const monthRows: Record<number, string> = {
-  4: "md:grid-rows-[auto_repeat(4,minmax(min-content,1fr))]",
-  5: "md:grid-rows-[auto_repeat(5,minmax(min-content,1fr))]",
-  6: "md:grid-rows-[auto_repeat(6,minmax(min-content,1fr))]",
+  4: "md:grid-rows-[auto_repeat(4,minmax(0,1fr))]",
+  5: "md:grid-rows-[auto_repeat(5,minmax(0,1fr))]",
+  6: "md:grid-rows-[auto_repeat(6,minmax(0,1fr))]",
 };
 function Calendar({
   month,
@@ -630,10 +631,11 @@ function Calendar({
 }) {
   const days = eachDayOfInterval({ start: startOfMonth(month), end: endOfMonth(month) });
   const blanks = getDay(days[0] ?? month);
+  const fill = useFillHeight<HTMLDivElement>(24);
   const today = format(new Date(), "yyyy-MM-dd");
   return (
-    <div className="mt-4 flex flex-col rounded-xl border bg-surface p-3 sm:p-4 md:min-h-[calc(100dvh-248px)]">
-      <div className={`grid flex-1 grid-cols-7 items-stretch ${monthRows[Math.ceil((blanks + days.length) / 7)] ?? ""}`}>
+    <div ref={fill} className="mt-4 flex flex-col rounded-xl border bg-surface p-3 sm:p-4">
+      <div className={`grid min-h-0 flex-1 grid-cols-7 items-stretch ${monthRows[Math.ceil((blanks + days.length) / 7)] ?? ""}`}>
         {["DOM", "SEG", "TER", "QUA", "QUI", "SEX", "SÁB"].map((d) => (
           <span key={d} className="py-2 text-center text-[11px] font-medium text-muted-foreground">
             {d}
@@ -663,7 +665,7 @@ function Calendar({
                     ? "Marcado para atenção · botão direito remove a marcação"
                     : "Botão direito marca o dia para atenção"
               }
-              className={`min-h-16 min-w-0 border-t p-1 transition-colors duration-100 sm:min-h-20 sm:p-2 ${mark === "gray" ? "bg-foreground/10 hover:bg-foreground/15" : mark === "red" ? "bg-destructive/20 hover:bg-destructive/25" : "hover:bg-surface-raised"}`}
+              className={`min-h-16 min-w-0 overflow-hidden border-t p-1 transition-colors duration-100 sm:min-h-20 sm:p-2 ${mark === "gray" ? "bg-foreground/10 hover:bg-foreground/15" : mark === "red" ? "bg-destructive/20 hover:bg-destructive/25" : "hover:bg-surface-raised"}`}
             >
               <span
                 className={`font-mono text-xs ${ds === today ? "inline-flex size-5 items-center justify-center rounded-full bg-primary font-medium text-primary-foreground" : ""}`}
