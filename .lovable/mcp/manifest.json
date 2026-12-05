@@ -5,6 +5,7 @@
   "auth": {
     "type": "oauth",
     "issuer": "https://akrygormbpxxmchzykyv.supabase.co/auth/v1",
+    "require_oauth_client_claim": true,
     "accepted_audiences": [
       "authenticated"
     ]
@@ -12,7 +13,7 @@
   "mcp": {
     "server": {
       "name": "shift",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "title": "shift"
     },
     "tools": [
@@ -634,6 +635,127 @@
           "required": [
             "date",
             "mark"
+          ],
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "list_change_history",
+        "title": "Consultar histórico de alterações",
+        "description": "Lista alterações da conta conectada no intervalo, com antes/depois, origem e restaurações; use paginação para consultar todo o intervalo. Não inclui senhas nem links de calendário.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "from": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+              "description": "Instante ISO 8601 com fuso explícito. Ex.: 2050-02-20T10:20:00-03:00 para 10:20 em São Paulo."
+            },
+            "to": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+              "description": "Instante ISO 8601 com fuso explícito. Ex.: 2050-02-20T10:20:00-03:00 para 10:20 em São Paulo."
+            },
+            "offset": {
+              "default": 0,
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100000
+            },
+            "limit": {
+              "default": 50,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          "required": [
+            "from",
+            "to"
+          ],
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "preview_account_restore",
+        "title": "Conferir restauração por horário",
+        "description": "Confere quantas alterações seriam desfeitas para voltar ao horário indicado. Abrange toda a agenda, hospitais, tipos, recebimentos, metas e marcações da conta. Explique o impacto e peça confirmação antes de restore_account_state. Horários anteriores ao início do registro ou futuros são recusados.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "target_at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+              "description": "Instante ISO 8601 com fuso explícito. Ex.: 2050-02-20T10:20:00-03:00 para 10:20 em São Paulo."
+            }
+          },
+          "required": [
+            "target_at"
+          ],
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "restore_account_state",
+        "title": "Restaurar a conta por horário",
+        "description": "Após prévia e confirmação explícita do usuário, desfaz todas as alterações posteriores ao horário na própria conta, em uma operação indivisível. Reenvie target_at e latest_change_id da prévia. Se a conta mudou, faça nova prévia e confirmação. Até 2000 alterações por chamada. A restauração também fica registrada e pode ser desfeita. Não altera senhas, preferências ou links de calendário.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "target_at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+              "description": "Instante ISO 8601 com fuso explícito. Ex.: 2050-02-20T10:20:00-03:00 para 10:20 em São Paulo."
+            },
+            "expected_latest_id": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "latest_change_id retornado pela prévia para este horário."
+            },
+            "confirmed": {
+              "type": "boolean",
+              "const": true,
+              "description": "Somente true após o usuário confirmar o impacto apresentado na prévia."
+            }
+          },
+          "required": [
+            "target_at",
+            "expected_latest_id",
+            "confirmed"
           ],
           "additionalProperties": false
         },

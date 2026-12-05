@@ -14,6 +14,14 @@ const oauth = () => (supabase.auth as unknown as { oauth: OAuthApi }).oauth;
 
 export const Route = createFileRoute("/.lovable/oauth/consent")({
   ssr: false,
+  head: () => ({ meta: [
+    { title: "Conectar agente — Meus Plantões" },
+    { name: "description", content: "Autorize um agente a gerenciar e restaurar os dados da sua agenda médica." },
+    { property: "og:title", content: "Conectar agente — Meus Plantões" },
+    { property: "og:description", content: "Conexão autorizada de agentes à sua agenda e histórico de alterações." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
   validateSearch: (s: Record<string, unknown>) => ({ authorization_id: typeof s["authorization_id"] === "string" ? s["authorization_id"] : "" }),
   beforeLoad: async ({ search, location }) => {
     if (!search.authorization_id) throw new Error("Pedido de autorização inválido.");
@@ -55,7 +63,7 @@ function Consent() {
     <main className="flex min-h-dvh items-center justify-center bg-background px-4">
       <div className="w-full max-w-sm rounded-xl border bg-card p-6">
         <h1 className="font-display text-xl font-semibold">Conectar {clientName} aos seus plantões</h1>
-        <p className="mt-2 text-sm text-muted-foreground">Conectado como <strong>{user}</strong>. {clientName} poderá gerenciar seus plantões, hospitais, tipos, recebimentos, metas e marcações, inclusive excluir plantões.</p>
+        <p className="mt-2 text-sm text-muted-foreground">Conectado como <strong>{user}</strong>. {clientName} poderá gerenciar seus plantões, hospitais, tipos, recebimentos, metas e marcações, inclusive excluir plantões, consultar alterações e restaurar um horário anterior após sua confirmação.</p>
         {error && <p role="alert" className="mt-4 rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">{error}</p>}
         <div className="mt-6 flex flex-col gap-2">
           <Button className="h-11" disabled={busy} onClick={() => decide(true)}>{busy && <Loader2 className="animate-spin" strokeWidth={1.5} />}Permitir</Button>

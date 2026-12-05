@@ -21,3 +21,4 @@
 - Size the month grid and weekly calendar on desktop with useFillHeight (measured viewport bottom), because the filter row and header heights vary and fixed calc offsets caused page and inner scroll.
 - Expose shifts to AI agents through the OAuth-protected MCP server in src/lib/mcp, one tool per file, using the caller's token so existing row rules keep each doctor's data private.
 - The login page honours a validated ?next= path so the MCP consent flow returns to /.lovable/oauth/consent after sign-in.
+- Audit the six scheduling/finance tables with immutable database-triggered row images and caller attribution; serialize account writes/restores, replay reverse events under caller RLS in one transaction, and require a fresh preview plus confirmation so published clients are covered without UI changes.

@@ -38,3 +38,8 @@
 - [x] Permitir excluir plantões e gerenciar hospitais e tipos sem apagar histórico.
 - [x] Permitir consultar e atualizar recebimentos, metas e marcações de dias.
 - [x] Validar regras, testar em conta isolada e gerar o catálogo atualizado.
+
+# Histórico e restauração por agentes
+- [x] Registrar alterações de usuários e agentes sem acrescentar telas, preservando isolamento por conta.
+- [x] Adicionar consulta, prévia e restauração por horário, com confirmação e proteção contra alterações concorrentes.
+- [x] Testar restauração e proteção de dados em conta temporária, gerar o catálogo e verificar a agenda após restaurar.

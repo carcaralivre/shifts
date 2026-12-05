@@ -36,6 +36,68 @@ export type Database = {
         }
         Relationships: []
       }
+      change_history: {
+        Row: {
+          actor: string
+          after_data: Json | null
+          before_data: Json | null
+          changed_at: string
+          id: string
+          oauth_client_id: string | null
+          operation: string
+          record_id: string
+          restoration_id: string | null
+          sequence: number
+          table_name: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          actor: string
+          after_data?: Json | null
+          before_data?: Json | null
+          changed_at?: string
+          id?: string
+          oauth_client_id?: string | null
+          operation: string
+          record_id: string
+          restoration_id?: string | null
+          sequence?: never
+          table_name: string
+          user_id: string
+        }
+        Update: {
+          actor?: string
+          after_data?: Json | null
+          before_data?: Json | null
+          changed_at?: string
+          id?: string
+          oauth_client_id?: string | null
+          operation?: string
+          record_id?: string
+          restoration_id?: string | null
+          sequence?: never
+          table_name?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      change_history_coverage: {
+        Row: {
+          singleton: boolean
+          started_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          singleton?: boolean
+          started_at?: string
+        }
+        Update: {
+          singleton?: boolean
+          started_at?: string
+        }
+        Relationships: []
+      }
       day_marks: {
         Row: {
           created_at: string
@@ -270,7 +332,15 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      preview_account_restore: { Args: { target_at: string }; Returns: Json }
+      restore_account_state: {
+        Args: {
+          confirmed: boolean
+          expected_latest_id: string
+          target_at: string
+        }
+        Returns: Json
+      }
     }
     Enums: {
       [_ in never]: never
