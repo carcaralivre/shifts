@@ -500,6 +500,8 @@ function Dashboard() {
                         onEdit={(s) => { setEditingShift(s); setShiftOpen(true); }}
                         onNewDate={(date, time) => { setEditingShift(null); setNewShiftDate(date); setNewShiftTime(time); setShiftOpen(true); }}
                         onSave={saveWeeklySchedule}
+                        hideAmounts={amountsHidden}
+                        formatAmount={brlCompact}
                       />
                     </Suspense>
                   </ClientOnly>

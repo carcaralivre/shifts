@@ -21,6 +21,8 @@ type Props = {
   onEdit: (shift: Shift) => void;
   onNewDate: (date: string, time: string | null) => void;
   onSave: (shift: Shift, change: ScheduleChange) => Promise<void>;
+  hideAmounts: boolean;
+  formatAmount: (value: number) => string;
 };
 
 type TimeMark = { hour: number; minute: number };
@@ -50,7 +52,7 @@ const dayHeader = (arg: HeaderArg) => {
   return `${part("weekday")} ${part("day")} ${part("month")}`;
 };
 
-export function WeeklyCalendar({ date, shifts, hospitals, types, colors, dayMarks, onToggleMark, onEdit, onNewDate, onSave }: Props) {
+export function WeeklyCalendar({ date, shifts, hospitals, types, colors, dayMarks, onToggleMark, onEdit, onNewDate, onSave, hideAmounts, formatAmount }: Props) {
   const calendar = useRef<FullCalendar>(null);
   const container = useFillHeight<HTMLDivElement>(24);
   useCalendarMid(container);
@@ -115,6 +117,7 @@ export function WeeklyCalendar({ date, shifts, hospitals, types, colors, dayMark
       title: `${shift.is_pending ? "🚨 " : ""}${hospital?.name ?? "Hospital"} ${type?.name ?? "Plantão"}${shift.shift_period === "night" ? " 🌙" : shift.shift_period === "day" ? " ☀️" : ""}`,
       ...dates,
       durationEditable: !dates.allDay,
+      extendedProps: { amount: formatAmount(Number(shift.base_amount) + Number(shift.variable_amount)) },
       classNames: ["weekly-shift", shift.is_pending ? "weekly-pending" : (colors[hospital?.color ?? "emerald"] ?? "bg-hospital-emerald")],
     };
   });
@@ -171,6 +174,13 @@ export function WeeklyCalendar({ date, shifts, hospitals, types, colors, dayMark
           const ms = range.end.getTime() - range.start.getTime();
           return ms >= SNAP_MINUTES * 60000 && ms <= 24 * 60 * 60000;
         }}
+        eventContent={(arg) => (
+          <div className="fc-event-main-frame">
+            {arg.timeText && <div className="fc-event-time">{arg.timeText}</div>}
+            <div className="fc-event-title">{arg.event.title}</div>
+            <div aria-hidden={hideAmounts} className={`fc-event-time ${hideAmounts ? "select-none blur-[3px]" : ""}`}>{String(arg.event.extendedProps["amount"] ?? "")}</div>
+          </div>
+        )}
         eventClick={({ event }) => {
           if (saving) return;
           const shift = shifts.find((s) => s.id === event.id);
