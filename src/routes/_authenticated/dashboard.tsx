@@ -327,7 +327,8 @@ function Dashboard() {
   const newShiftButton = (
     <Button
       aria-label="Novo plantão"
-      className="size-11 shrink-0 p-0 md:h-9 md:w-auto md:px-4 md:py-2"
+      title="Novo plantão"
+      className="size-11 shrink-0 p-0 md:size-9"
       onClick={() => {
         setEditingShift(null);
         setNewShiftDate(null);
@@ -337,7 +338,6 @@ function Dashboard() {
       disabled={!hospitals.length || !shiftTypes.length}
     >
       <Plus strokeWidth={1.5} />
-      <span className="hidden md:inline">Novo plantão</span>
     </Button>
   );
   return (
@@ -419,14 +419,13 @@ function Dashboard() {
                     {!financialOpen && (
                       <Button
                         variant="outline"
-                        className="h-11 shrink-0 gap-2 md:h-9"
+                        className="size-11 shrink-0 p-0 md:size-9"
                         aria-label={amountsHidden ? "Mostrar valores" : "Ocultar valores"}
                         aria-pressed={!amountsHidden}
                         title={amountsHidden ? "Mostrar valores" : "Ocultar valores"}
                         onClick={toggleAmountsVisibility}
                       >
                         {amountsHidden ? <EyeOff strokeWidth={1.5} /> : <Eye strokeWidth={1.5} />}
-                        <span className="hidden md:inline">{amountsHidden ? "Mostrar valores" : "Ocultar valores"}</span>
                       </Button>
                     )}
                     {newShiftButton}
