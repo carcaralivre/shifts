@@ -38,7 +38,8 @@
 .weekly-calendar .fc-col-header-cell-cushion {padding: 0;}
 .weekly-calendar .fc-theme-standard .fc-scrollgrid {border: 0;}
 .weekly-calendar .fc-theme-standard td, .weekly-calendar .fc-theme-standard th {border-color: var(--grid-sep);}
-.weekly-calendar .fc-scrollgrid-section-header > th, .weekly-calendar .fc-scrollgrid-section-header .fc-timegrid-axis {border-right: 0; border-left: 0;}
+.weekly-calendar .fc-scrollgrid-section-header .fc-timegrid-axis {border-left: 0;}
+.weekly-calendar .fc-col-header-cell:last-child {border-right-color: transparent;}
 .weekly-calendar .fc-col-header-cell.fc-day-today {color: var(--primary);}
 .weekly-calendar .fc-timegrid-slot {height: 12px; line-height: 8px;}
 @media (max-height: 1000px) { .weekly-calendar .fc-timegrid-slot {height: 8px;} }
@@ -76,4 +77,3 @@
 .weekly-calendar .fc-timegrid-col.weekly-day-red, .weekly-calendar .fc-col-header-cell.weekly-day-red {background: var(--day-mark-red);}
 .weekly-calendar .fc-timegrid-col.weekly-day-red.weekly-day-hover, .weekly-calendar .fc-col-header-cell.weekly-day-red.weekly-day-hover {background: var(--day-mark-red-hover);}
 @media (prefers-reduced-motion: reduce) { .weekly-calendar .fc-event {transition: none;} }
-.weekly-calendar .fc-col-header-cell:last-child {box-shadow: inset -1px 0 0 var(--grid-sep);}
