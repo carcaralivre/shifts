@@ -332,6 +332,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      change_history_started_at: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       preview_account_restore: { Args: { target_at: string }; Returns: Json }
       restore_account_state: {
         Args: {
