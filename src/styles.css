@@ -45,6 +45,8 @@
 .weekly-calendar .fc-timegrid-slot-label {font-family: var(--font-mono); font-size: 11px; line-height: 4px; color: var(--muted-foreground);}
 .weekly-calendar .fc-timegrid-slot-label-cushion {padding: 0 4px; line-height: 4px;}
 .weekly-calendar .fc-timegrid-axis-cushion {font-size: 11px; color: var(--muted-foreground);}
+.weekly-calendar .fc-timegrid-col:not(.fc-timegrid-axis) .fc-timegrid-now-indicator-container {overflow: visible;}
+.weekly-calendar .fc-timegrid-now-indicator-line {left: -2000px; right: -2000px;}
 .weekly-calendar .fc-timegrid-event {border-radius: 4px; box-shadow: none; border: 0;}
 .weekly-calendar .weekly-shift {color: var(--foreground); cursor: grab; transition: opacity 100ms ease;}
 .weekly-calendar .weekly-shift:hover {opacity: .75;}
