@@ -955,14 +955,14 @@ function SettingsView({
         <p className="mt-1 text-sm text-muted-foreground">Hospitais, valores e sincronização.</p>
       </div>
       <Tabs defaultValue="hospitals">
-        <TabsList className="grid h-auto w-full grid-cols-5 gap-1" aria-label="Seções das configurações">
+        <TabsList className="grid h-auto w-full grid-cols-4 gap-1 md:grid-cols-5" aria-label="Seções das configurações">
           <TabsTrigger value="hospitals" className="min-h-11 truncate px-1 text-xs max-[360px]:px-0 max-[360px]:text-[11px] sm:min-h-9 sm:px-3 sm:text-sm">
             Hospitais
           </TabsTrigger>
           <TabsTrigger value="types" className="min-h-11 truncate px-1 text-xs max-[360px]:px-0 max-[360px]:text-[11px] sm:min-h-9 sm:px-3 sm:text-sm">
             Tipos
           </TabsTrigger>
-          <TabsTrigger value="shifts" className="min-h-11 truncate px-1 text-xs max-[360px]:px-0 max-[360px]:text-[11px] sm:min-h-9 sm:px-3 sm:text-sm">
+          <TabsTrigger value="shifts" className="hidden min-h-11 truncate px-1 text-xs max-[360px]:px-0 max-[360px]:text-[11px] sm:min-h-9 sm:px-3 sm:text-sm md:inline-flex">
             Plantões
           </TabsTrigger>
           <TabsTrigger value="account" className="min-h-11 truncate px-1 text-xs max-[360px]:px-0 max-[360px]:text-[11px] sm:min-h-9 sm:px-3 sm:text-sm">
