@@ -3,6 +3,7 @@ import { ClientOnly, createFileRoute, useNavigate } from "@tanstack/react-router
 import { resolveTimes, endsNextDay, addHours, timeRangeLabel, type TimeRange } from "@/lib/shift-time";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useFinancialPreference } from "@/hooks/use-financial-preference";
+import { useCalendarMid } from "@/hooks/use-calendar-mid";
 import { usePanelEdge } from "@/hooks/use-panel-edge";
 import { createPortal } from "react-dom";
 import { useAmountVisibility } from "@/hooks/use-amount-visibility";
@@ -523,7 +524,7 @@ function Dashboard() {
               {portalReady && !financialOpen && createPortal(<Button
                 variant="ghost"
                 size="icon"
-                className="fixed right-0 top-[calc(50vh-16px)] z-30 hidden h-8 w-6 rounded-l-full rounded-r-none bg-surface text-muted-foreground md:inline-flex"
+                className="fixed right-0 top-[calc(var(--calendar-mid,50vh)_-_16px)] z-30 hidden h-8 w-6 rounded-l-full rounded-r-none bg-surface text-muted-foreground md:inline-flex"
                 aria-label="Mostrar painel financeiro"
                 aria-expanded={false}
                 title="Mostrar painel financeiro"
@@ -533,7 +534,7 @@ function Dashboard() {
                 {portalReady && financialOpen && createPortal(<Button
                   variant="ghost"
                   size="icon"
-                  className="fixed top-[calc(50vh-16px)] left-[calc(var(--panel-edge)_-_12px)] z-10 hidden h-8 w-6 rounded-full bg-background text-muted-foreground md:inline-flex"
+                  className="fixed top-[calc(var(--calendar-mid,50vh)_-_16px)] left-[calc(var(--panel-edge)_-_12px)] z-10 hidden h-8 w-6 rounded-full bg-background text-muted-foreground md:inline-flex"
                   aria-label="Recolher painel financeiro"
                   aria-expanded={true}
                   title="Recolher painel financeiro"
@@ -760,6 +761,7 @@ function Calendar({
   const days = eachDayOfInterval({ start: startOfMonth(month), end: endOfMonth(month) });
   const blanks = getDay(days[0] ?? month);
   const fill = useFillHeight<HTMLDivElement>(24);
+  useCalendarMid(fill);
   const today = format(new Date(), "yyyy-MM-dd");
   return (
     <div ref={fill} className="mt-4 flex flex-col rounded-xl border bg-surface p-3 sm:p-4">

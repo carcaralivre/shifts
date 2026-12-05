@@ -1,3 +1,4 @@
+import { useCalendarMid } from "@/hooks/use-calendar-mid";
 import { useFillHeight } from "@/hooks/use-fill-height";
 import FullCalendar from "@fullcalendar/react";
 import timeGridPlugin from "@fullcalendar/timegrid";
@@ -52,6 +53,7 @@ const dayHeader = (arg: HeaderArg) => {
 export function WeeklyCalendar({ date, shifts, hospitals, types, colors, dayMarks, onToggleMark, onEdit, onNewDate, onSave }: Props) {
   const calendar = useRef<FullCalendar>(null);
   const container = useFillHeight<HTMLDivElement>(24);
+  useCalendarMid(container);
   const [saving, setSaving] = useState(false);
   const [status, setStatus] = useState("");
   const [error, setError] = useState(false);
