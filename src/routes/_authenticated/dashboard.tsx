@@ -729,9 +729,9 @@ function MonthNav({ date, setDate, minDate }: { date: Date; setDate: (d: Date) =
   );
 }
 const monthRows: Record<number, string> = {
-  4: "md:grid-rows-[auto_repeat(4,minmax(0,1fr))]",
-  5: "md:grid-rows-[auto_repeat(5,minmax(0,1fr))]",
-  6: "md:grid-rows-[auto_repeat(6,minmax(0,1fr))]",
+  4: "md:grid-rows-[auto_repeat(4,minmax(auto,1fr))]",
+  5: "md:grid-rows-[auto_repeat(5,minmax(auto,1fr))]",
+  6: "md:grid-rows-[auto_repeat(6,minmax(auto,1fr))]",
 };
 function CalendarLoading() {
   const fill = useFillHeight<HTMLDivElement>(24);
@@ -765,7 +765,7 @@ function Calendar({
 }) {
   const days = eachDayOfInterval({ start: startOfMonth(month), end: endOfMonth(month) });
   const blanks = getDay(days[0] ?? month);
-  const fill = useFillHeight<HTMLDivElement>(24);
+  const fill = useFillHeight<HTMLDivElement>(24, "minHeight");
   useCalendarMid(fill);
   const today = format(new Date(), "yyyy-MM-dd");
   const [misfits, setMisfits] = useState<Record<string, boolean>>({});
