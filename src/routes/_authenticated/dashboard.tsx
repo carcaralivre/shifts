@@ -209,7 +209,7 @@ function Dashboard() {
   const [edgeGlow, setEdgeGlow] = useState(false);
   useEffect(() => {
     if (!edgeGlow) return;
-    const t = window.setTimeout(() => setEdgeGlow(false), 600);
+    const t = window.setTimeout(() => setEdgeGlow(false), 250);
     return () => window.clearTimeout(t);
   }, [edgeGlow]);
   useEffect(() => setPortalReady(true), []);
@@ -531,7 +531,7 @@ function Dashboard() {
                 aria-expanded={false}
                 title="Mostrar painel financeiro"
                 onClick={toggleFinancialOpen}
-              ><span className={`block h-full w-full bg-linear-to-l from-primary/30 via-primary/10 to-transparent ${edgeGlow ? "opacity-100" : "opacity-0"} transition-opacity duration-300 ease-out group-hover:opacity-100 group-active:opacity-100`} /></button>, document.body)}
+              ><span className={`block h-full w-full bg-linear-to-l from-primary/30 via-primary/10 to-transparent ${edgeGlow ? "opacity-100" : "opacity-0"} transition-opacity duration-150 ease-out group-hover:opacity-100 group-active:opacity-100`} /></button>, document.body)}
               <aside className={`relative min-w-0 md:pl-6 ${mobilePanel === "agenda" ? "hidden" : "block"} ${financialOpen ? "md:block" : "md:hidden"}`} aria-label="Painel financeiro">
                 <button
                   type="button"
