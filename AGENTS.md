@@ -16,3 +16,4 @@
 - Persist financial-panel visibility in browser storage scoped to the signed-in user with independent month/week values; this remembers layout without modifying medical records.
 - Persist explicit start/end times on every shift; a database trigger resolves legacy writes from type/period defaults so older published clients remain compatible with required schedule columns.
 - Keep monthly calendar start-time ordering in a pure comparator separate from list sorting, so changing calendar order does not change other views.
+- Share the day-mark query, save callback and cycle between month and week; both views edit the same date markings without affecting shifts.

@@ -22,6 +22,10 @@
   --fc-event-border-color: var(--border);
   --fc-event-text-color: var(--primary-foreground);
   --fc-highlight-color: var(--surface-raised);
+  --day-mark-gray: color-mix(in oklab, var(--foreground) 10%, var(--surface));
+  --day-mark-gray-hover: color-mix(in oklab, var(--foreground) 15%, var(--surface));
+  --day-mark-red: color-mix(in oklab, var(--destructive) 20%, var(--surface));
+  --day-mark-red-hover: color-mix(in oklab, var(--destructive) 25%, var(--surface));
 }
 .weekly-calendar .fc {font-size: 12px; background: var(--surface);}
 .weekly-calendar .fc-timegrid-slot:not(.fc-timegrid-slot-minor) {border-top-color: var(--grid-line);}
@@ -60,5 +64,9 @@
 .weekly-calendar .fc-event:hover .fc-event-resizer-end::after {content:""; display:block; height:2px; margin:5px auto 0; width:24px; border-radius:9999px; background: var(--primary-foreground); opacity:.6;}
 .weekly-calendar .fc-event-mirror {opacity: .8; cursor: grabbing;}
 .weekly-calendar .fc-scrollgrid {border-radius: 8px; overflow: hidden;}
-.weekly-calendar .fc-timegrid-slot-lane:hover {background: var(--surface-raised);}
+.weekly-calendar .fc-timegrid-col.weekly-day-hover {background: var(--surface-raised);}
+.weekly-calendar .fc-timegrid-col.weekly-day-gray, .weekly-calendar .fc-col-header-cell.weekly-day-gray {background: var(--day-mark-gray);}
+.weekly-calendar .fc-timegrid-col.weekly-day-gray.weekly-day-hover, .weekly-calendar .fc-col-header-cell.weekly-day-gray.weekly-day-hover {background: var(--day-mark-gray-hover);}
+.weekly-calendar .fc-timegrid-col.weekly-day-red, .weekly-calendar .fc-col-header-cell.weekly-day-red {background: var(--day-mark-red);}
+.weekly-calendar .fc-timegrid-col.weekly-day-red.weekly-day-hover, .weekly-calendar .fc-col-header-cell.weekly-day-red.weekly-day-hover {background: var(--day-mark-red-hover);}
 @media (prefers-reduced-motion: reduce) { .weekly-calendar .fc-event {transition: none;} }

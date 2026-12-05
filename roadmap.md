@@ -12,3 +12,7 @@
 - [x] Hoje à esquerda no mês e semana; seta discreta centralizada; remover espaço vazio e faixa dia inteiro.
 - [x] Exigir horários e preencher históricos preservando padrões existentes; sem padrão usar 00:00–01:00.
 - [x] Verificar dados, horários obrigatórios e posição dos controles em conta isolada; registros de teste removidos.
+
+# Marcações na semana
+- [x] Compartilhar as marcações cinza/vermelha e o ciclo de botão direito com a visão mensal.
+- [x] Conferir cores, persistência e troca de visão em conta de teste sem alterar dados reais.

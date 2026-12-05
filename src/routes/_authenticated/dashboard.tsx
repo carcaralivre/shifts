@@ -4,6 +4,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { useFinancialPreference } from "@/hooks/use-financial-preference";
 import type { ScheduleChange } from "@/lib/weekly-schedule";
 import { compareShiftStart } from "@/lib/monthly-schedule";
+import { nextDayMark } from "@/lib/day-marks";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   addMonths,
@@ -258,7 +259,7 @@ function Dashboard() {
     await qc.invalidateQueries({ queryKey: ["payments-received"] });
   }
   async function toggleMark(ds: string, mark: DayMarkType | null) {
-    const next: DayMarkType | null = mark === null ? "gray" : mark === "gray" ? "red" : null;
+    const next = nextDayMark(mark);
     qc.setQueryData<Record<string, DayMarkType>>(["day-marks"], (old) => {
       const copy = { ...(old ?? {}) };
       if (next) copy[ds] = next;
@@ -395,6 +396,8 @@ function Dashboard() {
                         hospitals={hospitals}
                         types={shiftTypes}
                         colors={colors}
+                        dayMarks={dayMarks}
+                        onToggleMark={(ds, marked) => { void toggleMark(ds, marked); }}
                         onEdit={(s) => { setEditingShift(s); setShiftOpen(true); }}
                         onNewDate={(date, time) => { setEditingShift(null); setNewShiftDate(date); setNewShiftTime(time); setShiftOpen(true); }}
                         onSave={saveWeeklySchedule}

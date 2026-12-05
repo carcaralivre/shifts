@@ -5,7 +5,7 @@ import ptBrLocale from "@fullcalendar/core/locales/pt-br";
 import type { EventApi } from "@fullcalendar/core";
 import { useEffect, useRef, useState } from "react";
 import { Loader2, Check } from "lucide-react";
-import type { Hospital, Shift, ShiftType } from "@/lib/medical-data";
+import type { DayMarkType, Hospital, Shift, ShiftType } from "@/lib/medical-data";
 import { scheduleChange, shiftEventDates, SNAP_MINUTES, type ScheduleChange } from "@/lib/weekly-schedule";
 
 type Props = {
@@ -14,6 +14,8 @@ type Props = {
   hospitals: Hospital[];
   types: ShiftType[];
   colors: Record<string, string>;
+  dayMarks: Record<string, DayMarkType>;
+  onToggleMark: (date: string, marked: DayMarkType | null) => void;
   onEdit: (shift: Shift) => void;
   onNewDate: (date: string, time: string | null) => void;
   onSave: (shift: Shift, change: ScheduleChange) => Promise<void>;
@@ -39,12 +41,32 @@ const dayHeader = (arg: HeaderArg) =>
     .format(arg.date.marker)
     .replace(".", "");
 
-export function WeeklyCalendar({ date, shifts, hospitals, types, colors, onEdit, onNewDate, onSave }: Props) {
+export function WeeklyCalendar({ date, shifts, hospitals, types, colors, dayMarks, onToggleMark, onEdit, onNewDate, onSave }: Props) {
   const calendar = useRef<FullCalendar>(null);
   const container = useRef<HTMLDivElement>(null);
   const [saving, setSaving] = useState(false);
   const [status, setStatus] = useState("");
   const [error, setError] = useState(false);
+  const [hoveredDay, setHoveredDay] = useState<string | null>(null);
+  function dayAtPoint(target: EventTarget, x: number, y: number) {
+    if (!(target instanceof Element)) return null;
+    const date = target.closest<HTMLElement>("[data-date]")?.dataset['date'];
+    if (date) return date;
+    const columns = container.current?.querySelectorAll<HTMLElement>(".fc-timegrid-col[data-date]");
+    if (!columns) return null;
+    for (const column of columns) {
+      const rect = column.getBoundingClientRect();
+      if (x >= rect.left && x < rect.right && y >= rect.top && y < rect.bottom) {
+        return column.dataset['date'] ?? null;
+      }
+    }
+    return null;
+  }
+  const markClasses = ({ date: day }: { date: Date }) => {
+    const ds = day.toISOString().slice(0, 10);
+    const mark = dayMarks[ds];
+    return [...(mark ? [`weekly-day-${mark}`] : []), ...(hoveredDay === ds ? ["weekly-day-hover"] : [])];
+  };
   useEffect(() => { calendar.current?.getApi().gotoDate(date); }, [date]);
   useEffect(() => {
     if (!container.current) return;
@@ -87,7 +109,18 @@ export function WeeklyCalendar({ date, shifts, hospitals, types, colors, onEdit,
     };
   });
   return (
-    <div ref={container} className="weekly-calendar mt-4 min-w-0">
+    <div
+      ref={container}
+      className="weekly-calendar mt-4 min-w-0"
+      onMouseMove={(event) => setHoveredDay(dayAtPoint(event.target, event.clientX, event.clientY))}
+      onMouseLeave={() => setHoveredDay(null)}
+      onContextMenu={(event) => {
+        const day = dayAtPoint(event.target, event.clientX, event.clientY);
+        if (!day) return;
+        event.preventDefault();
+        onToggleMark(day, dayMarks[day] ?? null);
+      }}
+    >
       <FullCalendar
         ref={calendar}
         plugins={[timeGridPlugin, interactionPlugin]}
@@ -107,6 +140,8 @@ export function WeeklyCalendar({ date, shifts, hospitals, types, colors, onEdit,
         slotLabelFormat={hourLabel}
         eventTimeFormat={eventTime}
         dayHeaderFormat={dayHeader}
+        dayCellClassNames={markClasses}
+        dayHeaderClassNames={markClasses}
         slotMinTime="00:00:00"
         slotMaxTime="24:00:00"
         scrollTime="00:00:00"
