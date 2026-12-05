@@ -43,6 +43,7 @@ import {
   Plus,
   Settings,
   Trash2,
+  TrendingUp,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -218,6 +219,17 @@ function Dashboard() {
   }
   const [paymentMonth, setPaymentMonth] = useState(startOfMonth(new Date()));
   const [finMode, setFinMode] = useState<"pay" | "gen">("pay");
+  const mobileNext = mobilePanel === "agenda" ? "pay" : finMode === "pay" ? "gen" : "agenda";
+  function cycleMobilePanel() {
+    if (mobileNext === "pay") {
+      setMobilePanel("financial");
+      setFinMode("pay");
+    } else if (mobileNext === "gen") {
+      setFinMode("gen");
+    } else {
+      setMobilePanel("agenda");
+    }
+  }
   const [shiftOpen, setShiftOpen] = useState(false);
   const [editingShift, setEditingShift] = useState<Shift | null>(null);
   const [newShiftDate, setNewShiftDate] = useState<string | null>(null);
@@ -372,26 +384,28 @@ function Dashboard() {
                 </p>
               </div>
               <div className="flex shrink-0 items-center gap-2">
+                {mobilePanel === "agenda" ? newShiftButton : null}
                 <Button
                   variant="outline"
                   size="icon"
                   className="size-11"
-                  aria-label={mobilePanel === "agenda" ? "Ver recebimentos" : "Voltar para agenda"}
-                  onClick={() => setMobilePanel((current) => current === "agenda" ? "financial" : "agenda")}
+                  aria-label={
+                    mobileNext === "pay"
+                      ? "Ver recebimentos"
+                      : mobileNext === "gen"
+                        ? "Ver geração do mês"
+                        : "Voltar para agenda"
+                  }
+                  onClick={cycleMobilePanel}
                 >
-                  {mobilePanel === "agenda" ? <Banknote strokeWidth={1.5} /> : <CalendarDays strokeWidth={1.5} />}
+                  {mobileNext === "pay" ? (
+                    <Banknote strokeWidth={1.5} />
+                  ) : mobileNext === "gen" ? (
+                    <TrendingUp strokeWidth={1.5} />
+                  ) : (
+                    <CalendarDays strokeWidth={1.5} />
+                  )}
                 </Button>
-                {mobilePanel === "agenda" ? newShiftButton : (
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    className="size-11"
-                    aria-label={finMode === "pay" ? "Ver geração do mês" : "Ver recebimentos do mês"}
-                    onClick={() => setFinMode((current) => current === "pay" ? "gen" : "pay")}
-                  >
-                    <ArrowLeftRight strokeWidth={1.5} />
-                  </Button>
-                )}
               </div>
             </div>
             <div className={`grid gap-6 ${financialOpen ? "lg:grid-cols-[1.35fr_0.85fr]" : "grid-cols-1"}`}>
