@@ -36,10 +36,17 @@ const hourLabel = (arg: LabelArg) => clock(arg.date);
 const eventTime = (arg: EventArg) =>
   arg.end ? `${clock(arg.start)} – ${clock(arg.end)}` : clock(arg.start);
 
-const dayHeader = (arg: HeaderArg) =>
-  new Intl.DateTimeFormat("pt-BR", { weekday: "short", day: "numeric", timeZone: "UTC" })
-    .format(arg.date.marker)
-    .replace(".", "");
+const dayHeader = (arg: HeaderArg) => {
+  const parts = new Intl.DateTimeFormat("pt-BR", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    timeZone: "UTC",
+  }).formatToParts(arg.date.marker);
+  const part = (type: Intl.DateTimeFormatPartTypes) =>
+    (parts.find((p) => p.type === type)?.value ?? "").replace(".", "");
+  return `${part("weekday")} ${part("day")}${part("month")}`;
+};
 
 export function WeeklyCalendar({ date, shifts, hospitals, types, colors, dayMarks, onToggleMark, onEdit, onNewDate, onSave }: Props) {
   const calendar = useRef<FullCalendar>(null);
