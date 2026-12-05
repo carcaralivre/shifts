@@ -964,14 +964,14 @@ function SettingsView({
           <TabsTrigger value="types" className="min-h-11 truncate px-1 text-xs max-[360px]:px-0 max-[360px]:text-[11px] sm:min-h-9 sm:px-3 sm:text-sm">
             Tipos
           </TabsTrigger>
+          <TabsTrigger value="shifts" className="min-h-11 truncate px-1 text-xs max-[360px]:px-0 max-[360px]:text-[11px] sm:min-h-9 sm:px-3 sm:text-sm">
+            Plantões
+          </TabsTrigger>
           <TabsTrigger value="account" className="min-h-11 truncate px-1 text-xs max-[360px]:px-0 max-[360px]:text-[11px] sm:min-h-9 sm:px-3 sm:text-sm">
             Conta
           </TabsTrigger>
           <TabsTrigger value="password" className="min-h-11 truncate px-1 text-xs max-[360px]:px-0 max-[360px]:text-[11px] sm:min-h-9 sm:px-3 sm:text-sm">
             Senha
-          </TabsTrigger>
-          <TabsTrigger value="shifts" className="min-h-11 truncate px-1 text-xs max-[360px]:px-0 max-[360px]:text-[11px] sm:min-h-9 sm:px-3 sm:text-sm">
-            Plantões
           </TabsTrigger>
         </TabsList>
         <TabsContent value="hospitals" className="mt-6">
@@ -1057,6 +1057,9 @@ function SettingsView({
             </div>
           </section>
         </TabsContent>
+        <TabsContent value="shifts" className="mt-6">
+          <ShiftsTableSection shifts={shifts} hospitals={hospitals} types={types} onEdit={onEditShift} />
+        </TabsContent>
         <TabsContent value="account" className="mt-6">
           <DefaultGoalSection key={defaultGoal ?? "none"} value={defaultGoal} onSave={onGoal} />
           <section className="mb-8">
@@ -1092,9 +1095,6 @@ function SettingsView({
         </TabsContent>
         <TabsContent value="password" className="mt-6">
           <PasswordSection />
-        </TabsContent>
-        <TabsContent value="shifts" className="mt-6">
-          <ShiftsTableSection shifts={shifts} hospitals={hospitals} types={types} onEdit={onEditShift} />
         </TabsContent>
       </Tabs>
     </div>
