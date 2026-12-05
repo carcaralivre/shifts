@@ -377,7 +377,7 @@ function Dashboard() {
                           <Filter strokeWidth={1.5} />
                         </Button>
                       </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end" className="w-64 max-w-[calc(100vw-24px)] data-[state=open]:animate-none data-[state=closed]:animate-none">
+                      <DropdownMenuContent align="end" className="w-max min-w-0 max-w-[calc(100vw-24px)] data-[state=open]:animate-none data-[state=closed]:animate-none">
                         <DropdownMenuLabel>Hospitais</DropdownMenuLabel>
                         {hospitals.map((h) => (
                           <DropdownMenuCheckboxItem
