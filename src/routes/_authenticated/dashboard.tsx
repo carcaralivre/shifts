@@ -349,7 +349,7 @@ function Dashboard() {
                     {scheduleView === "month" ? <MonthNav date={scheduleMonth} setDate={setScheduleMonth} /> : (
                       <div className="flex h-11 items-center justify-between rounded-lg border bg-surface px-2">
                         <Button variant="ghost" size="icon" aria-label="Semana anterior" onClick={() => setWeekDate(addDays(weekDate, -7))}><ChevronLeft strokeWidth={1.5} /></Button>
-                        <span className="text-sm font-medium">{format(weekStart, "dd/MM")} – {format(addDays(weekStart, 6), "dd/MM/yyyy")}</span>
+                        <span className="font-display text-base font-semibold">{format(weekStart, "dd/MM")} – {format(addDays(weekStart, 6), "dd/MM/yyyy")}</span>
                         <Button variant="ghost" size="icon" aria-label="Próxima semana" onClick={() => setWeekDate(addDays(weekDate, 7))}><ChevronRight strokeWidth={1.5} /></Button>
                       </div>
                     )}

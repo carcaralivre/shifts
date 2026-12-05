@@ -118,7 +118,7 @@ export function WeeklyCalendar({ date, shifts, hospitals, types, colors, dayMark
   return (
     <div
       ref={container}
-      className="weekly-calendar mt-4 min-w-0"
+      className="weekly-calendar mt-4 min-w-0 rounded-xl border bg-surface p-3 sm:p-4"
       onMouseMove={(event) => setHoveredDay(dayAtPoint(event.target, event.clientX, event.clientY))}
       onMouseLeave={() => setHoveredDay(null)}
       onContextMenu={(event) => {
