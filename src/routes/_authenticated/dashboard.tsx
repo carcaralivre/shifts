@@ -140,9 +140,9 @@ const brlCompact = (v: number) => {
   const thousands = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 1 }).format(v / 1000);
   return `R$${thousands.replace(/,0$/, "")}K`;
 };
-function Amount({ hidden, children }: { hidden: boolean; children: ReactNode }) {
+function Amount({ hidden, children, blur = "blur-[6px]" }: { hidden: boolean; children: ReactNode; blur?: string }) {
   return (
-    <span aria-hidden={hidden} className={hidden ? "select-none blur-[6px]" : ""}>
+    <span aria-hidden={hidden} className={hidden ? `select-none ${blur}` : ""}>
       {children}
     </span>
   );
@@ -484,6 +484,7 @@ function Dashboard() {
                   shifts={monthly}
                   hospitals={hospitals}
                   dayMarks={dayMarks}
+                  hideAmounts={amountsHidden}
                   onEdit={(s) => {
                     setEditingShift(s);
                     setShiftOpen(true);
@@ -724,6 +725,7 @@ function Calendar({
   shifts,
   hospitals,
   dayMarks,
+  hideAmounts = false,
   onEdit,
   onNewDay,
   onToggleMark,
@@ -732,6 +734,7 @@ function Calendar({
   shifts: Shift[];
   hospitals: Hospital[];
   dayMarks: Record<string, DayMarkType>;
+  hideAmounts?: boolean;
   onEdit: (s: Shift) => void;
   onNewDay: (ds: string) => void;
   onToggleMark: (ds: string, marked: DayMarkType | null) => void;
@@ -788,7 +791,7 @@ function Calendar({
                     <button
                       key={s.id}
                       type="button"
-                      title={`${s.is_pending ? "🚨 Pendente · " : ""}${h?.name ?? "Hospital"}${period ? ` ${period}` : ""} · ${brl(total)}`}
+                      title={`${s.is_pending ? "🚨 Pendente · " : ""}${h?.name ?? "Hospital"}${period ? ` ${period}` : ""}${hideAmounts ? "" : ` · ${brl(total)}`}`}
                       aria-label={`Editar plantão ${h?.name ?? "Hospital"} em ${ds}`}
                       onClick={(event) => {
                         event.stopPropagation();
@@ -801,7 +804,7 @@ function Calendar({
                           {h?.name ?? "Hospital"}
                         </span>
                         <span className="hidden shrink-0 font-mono text-[9px] leading-3 sm:inline">
-                          {brlCompact(total)}
+                          <Amount hidden={hideAmounts} blur="blur-[3px]">{brlCompact(total)}</Amount>
                         </span>
                       </span>
                     </button>
@@ -2250,8 +2253,10 @@ function GoalLine({
               <button
                 type="button"
                 aria-label="Ajustar meta deste mês"
+                aria-hidden={hidden}
+                disabled={hidden}
                 onClick={() => setEditing(true)}
-                className="ml-1 rounded p-1 hover:text-sidebar-foreground"
+                className={`ml-1 rounded p-1 hover:text-sidebar-foreground ${hidden ? "pointer-events-none blur-[2px]" : ""}`}
               >
                 <Pencil size={12} strokeWidth={1.5} />
               </button>
