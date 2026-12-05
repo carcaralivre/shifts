@@ -415,7 +415,22 @@ function Dashboard() {
                     <h1 className="font-display text-2xl font-semibold">Agenda</h1>
                     <p className="mt-1 text-sm text-muted-foreground">Sua escala {scheduleView === "week" ? "semanal" : "mensal"} por hospital.</p>
                   </div>
-                  {newShiftButton}
+                  <div className="flex shrink-0 items-center gap-2">
+                    {!financialOpen && (
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="size-11 shrink-0 text-muted-foreground hover:bg-transparent hover:text-foreground md:size-9"
+                        aria-label={amountsHidden ? "Mostrar valores" : "Ocultar valores"}
+                        aria-pressed={!amountsHidden}
+                        title={amountsHidden ? "Mostrar valores" : "Ocultar valores"}
+                        onClick={toggleAmountsVisibility}
+                      >
+                        {amountsHidden ? <EyeOff strokeWidth={1.5} /> : <Eye strokeWidth={1.5} />}
+                      </Button>
+                    )}
+                    {newShiftButton}
+                  </div>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   <Button variant="outline" className="h-11" onClick={() => { setWeekDate(new Date()); setScheduleMonth(startOfMonth(new Date())); }}>Hoje</Button>
