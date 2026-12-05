@@ -368,7 +368,7 @@ function Dashboard() {
                   {mobilePanel === "agenda" ? "Agenda de plantões" : finMode === "pay" ? "Recebimentos" : "Geração"}
                 </h1>
                 <p className="mt-1 text-sm text-muted-foreground">
-                  {mobilePanel === "agenda" ? "Sua escala mensal por hospital." : finMode === "pay" ? "Conforme a regra de cada hospital." : "Quanto você trabalhou no mês."}
+                  {mobilePanel === "agenda" ? "Sua escala mensal por hospital." : finMode === "pay" ? "Mês a mês." : "Quanto você trabalhou no mês."}
                 </p>
               </div>
               <div className="flex shrink-0 items-center gap-2">
@@ -527,7 +527,7 @@ function Dashboard() {
                     </div>
                   </div>
                   <p className="mt-1 hidden text-sm text-muted-foreground md:block">
-                    {finMode === "pay" ? "Conforme a regra de cada hospital." : "Quanto você trabalhou no mês."}
+                    {finMode === "pay" ? "Mês a mês." : "Quanto você trabalhou no mês."}
                   </p>
                 </div>
                 <MonthNav date={paymentMonth} setDate={setPaymentMonth} minDate={new Date(2026, 8, 1)} />
