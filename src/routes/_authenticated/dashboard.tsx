@@ -246,7 +246,6 @@ function Dashboard() {
     .filter((g) => g.items.length)
     .sort((a, b) => (a.items[0]?.shift_date ?? "").localeCompare(b.items[0]?.shift_date ?? ""));
   const [openGroups, setOpenGroups] = useState<string[]>([]);
-  const [monthListOpen, setMonthListOpen] = useState(false);
   const { data: dayMarks = {} } = useQuery({ queryKey: ["day-marks"], queryFn: loadDayMarks });
   const { data: paymentsReceived = [] } = useQuery({ queryKey: ["payments-received"], queryFn: loadPaymentsReceived });
   async function toggleReceived(hospitalId: string, month: string) {
@@ -423,43 +422,6 @@ function Dashboard() {
                     toggleMark(ds, marked);
                   }}
                 />}
-                {scheduleView === "month" && <div className="mt-6">
-                  <button
-                    type="button"
-                    aria-expanded={monthListOpen}
-                    onClick={() => setMonthListOpen((v) => !v)}
-                    className="mb-3 flex w-full items-center justify-between rounded-lg px-1 py-1 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-current"
-                  >
-                    <span className="flex items-center gap-2">
-                      <ChevronDown
-                        className={`size-4 text-muted-foreground ${monthListOpen ? "rotate-180" : ""}`}
-                        strokeWidth={1.5}
-                      />
-                      <h2 className="font-display text-lg font-semibold">Plantões do mês</h2>
-                    </span>
-                    <span className="text-sm text-muted-foreground">
-                      {monthly.length} {monthly.length === 1 ? "plantão" : "plantões"}
-                    </span>
-                  </button>
-                  {monthListOpen && (
-                    <div className="space-y-3">
-                      {monthly.map((s) => (
-                        <ShiftRow
-                          key={s.id}
-                          shift={s}
-                          hospital={hospitals.find((h) => h.id === s.hospital_id)}
-                          type={shiftTypes.find((t) => t.id === s.shift_type_id)}
-                          onEdit={() => {
-                            setEditingShift(s);
-                            setShiftOpen(true);
-                          }}
-                          onDelete={() => setDeleteTarget({ table: "shifts", id: s.id, label: "este plantão" })}
-                        />
-                      ))}
-                      {!monthly.length && <Empty text="Nenhum plantão neste mês." />}
-                    </div>
-                  )}
-                </div>}
               </section>
               {!financialOpen && <Button
                 variant="ghost"
@@ -737,45 +699,6 @@ function Calendar({
         })}
       </div>
     </div>
-  );
-}
-function ShiftRow({
-  shift,
-  hospital,
-  type,
-  onEdit,
-  onDelete,
-}: {
-  shift: Shift;
-  hospital: Hospital | undefined;
-  type: ShiftType | undefined;
-  onEdit: () => void;
-  onDelete: () => void;
-}) {
-  const period = periodEmoji(shift.shift_period);
-  return (
-    <article className="flex items-center gap-3 rounded-xl border bg-surface px-4 py-3">
-      <span className={`h-10 w-1 rounded-full ${colors[hospital?.color ?? "emerald"]}`} />
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-medium">
-          {shift.is_pending && <>🚨 </>}
-          {type?.name ?? "Plantão"} · {hospital?.name ?? "Hospital"}
-          {period && <> {period}</>}
-        </p>
-        <p className="mt-1 text-xs text-muted-foreground">
-          {format(parseISO(shift.shift_date), "dd 'de' MMMM", { locale: ptBR })}
-        </p>
-      </div>
-      <p className="hidden font-mono text-sm sm:block">
-        {brl(Number(shift.base_amount) + Number(shift.variable_amount))}
-      </p>
-      <Button variant="ghost" size="icon" aria-label="Editar plantão" onClick={onEdit}>
-        <Pencil strokeWidth={1.5} />
-      </Button>
-      <Button variant="ghost" size="icon" aria-label="Excluir plantão" onClick={onDelete}>
-        <Trash2 strokeWidth={1.5} />
-      </Button>
-    </article>
   );
 }
 function PaymentGroup({
