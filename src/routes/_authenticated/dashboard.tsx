@@ -434,7 +434,7 @@ function Dashboard() {
                           variant="outline"
                           size="icon"
                           aria-label="Filtrar hospitais"
-                          className={`size-11 shrink-0 md:hidden ${hiddenHospitals.length ? "border-primary text-primary" : ""}`}
+                          className={`size-11 shrink-0 ${hiddenHospitals.length ? "border-primary text-primary" : ""}`}
                         >
                           <Filter strokeWidth={1.5} />
                         </Button>
@@ -465,30 +465,6 @@ function Dashboard() {
                     <span>{finMode === "pay" ? "Recebimentos" : "Geração"}</span>
                   </Button>
                 </div>
-                {hospitals.length > 1 && (
-                  <div className="mt-3 hidden flex-wrap gap-2 md:flex" role="group" aria-label="Filtrar hospitais">
-                    {hospitals.map((h) => {
-                      const visible = !hiddenHospitals.includes(h.id);
-                      return (
-                        <Button
-                          key={h.id}
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          aria-pressed={visible}
-                          aria-label={`${visible ? "Ocultar" : "Mostrar"} ${h.name}`}
-                          onClick={() =>
-                            setHiddenHospitals((c) => (visible ? [...c, h.id] : c.filter((id) => id !== h.id)))
-                          }
-                          className={visible ? "" : "opacity-40"}
-                        >
-                          <span className={`size-3 shrink-0 rounded-full ${colors[h.color]}`} />
-                          {h.name}
-                        </Button>
-                      );
-                    })}
-                  </div>
-                )}
                 {scheduleView === "week" ? (
                   <ClientOnly fallback={<CalendarLoading />}>
                     <Suspense fallback={<CalendarLoading />}>
