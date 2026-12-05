@@ -24,7 +24,7 @@ import {
   subMonths,
 } from "date-fns";
 import { ptBR } from "date-fns/locale";
-import { lazy, Suspense, useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import {
   ArrowLeftRight,
   Banknote,
@@ -816,14 +816,7 @@ function Calendar({
                       }}
                       className={`w-full cursor-pointer rounded text-foreground transition-opacity duration-100 hover:opacity-75 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-current ${s.is_pending ? "bg-destructive text-destructive-foreground" : colors[h?.color ?? "emerald"]}`}
                     >
-                      <span className={`flex min-w-0 items-center justify-center gap-1 px-1 py-1 sm:justify-between`}>
-                        <span className="min-w-0 text-center text-[9px] font-medium leading-3 [overflow-wrap:anywhere] sm:truncate sm:text-left sm:text-[10px]">
-                          {h?.name ?? "Hospital"}
-                        </span>
-                        <span className="hidden shrink-0 font-mono text-[9px] leading-3 sm:inline">
-                          <Amount hidden={hideAmounts} blur="blur-[3px]">{brlCompact(total)}</Amount>
-                        </span>
-                      </span>
+                      <MonthShiftLabel name={h?.name ?? "Hospital"} amount={<Amount hidden={hideAmounts} blur="blur-[3px]">{brlCompact(total)}</Amount>} />
                     </button>
                   );
                 })}
@@ -2282,5 +2275,44 @@ function GoalLine({
         </>
       )}
     </div>
+  );
+}
+
+function MonthShiftLabel({ name, amount }: { name: string; amount: ReactNode }) {
+  const boxRef = useRef<HTMLSpanElement>(null);
+  const probeRef = useRef<HTMLSpanElement>(null);
+  const [fits, setFits] = useState(false);
+  useLayoutEffect(() => {
+    const box = boxRef.current;
+    const probe = probeRef.current;
+    if (!box || !probe) return;
+    const check = () => {
+      const wide = window.matchMedia("(min-width: 640px)").matches;
+      setFits(wide && probe.scrollWidth <= box.clientWidth);
+    };
+    check();
+    const observer = new ResizeObserver(check);
+    observer.observe(box);
+    window.addEventListener("resize", check);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", check);
+    };
+  }, [name]);
+  return (
+    <span ref={boxRef} className="relative flex min-w-0 items-center justify-center gap-1 px-1 py-1">
+      <span ref={probeRef} aria-hidden="true" className="pointer-events-none invisible absolute left-0 top-0 flex gap-1 whitespace-nowrap px-1 text-[10px] font-medium leading-3">
+        <span>{name}</span>
+        <span className="font-mono text-[9px]">{amount}</span>
+      </span>
+      {fits ? (
+        <>
+          <span className="min-w-0 flex-1 whitespace-nowrap text-left text-[10px] font-medium leading-3">{name}</span>
+          <span className="shrink-0 font-mono text-[9px] leading-3">{amount}</span>
+        </>
+      ) : (
+        <span className="min-w-0 text-center text-[9px] font-medium leading-3 [overflow-wrap:anywhere]">{name}</span>
+      )}
+    </span>
   );
 }
