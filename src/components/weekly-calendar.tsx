@@ -45,7 +45,7 @@ const dayHeader = (arg: HeaderArg) => {
   }).formatToParts(arg.date.marker);
   const part = (type: Intl.DateTimeFormatPartTypes) =>
     (parts.find((p) => p.type === type)?.value ?? "").replace(".", "");
-  return `${part("weekday")} ${part("day")}${part("month")}`;
+  return `${part("weekday")} ${part("day")} ${part("month")}`;
 };
 
 export function WeeklyCalendar({ date, shifts, hospitals, types, colors, dayMarks, onToggleMark, onEdit, onNewDate, onSave }: Props) {
