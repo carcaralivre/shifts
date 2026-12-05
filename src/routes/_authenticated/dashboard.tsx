@@ -24,7 +24,7 @@ import {
   subMonths,
 } from "date-fns";
 import { ptBR } from "date-fns/locale";
-import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { lazy, Suspense, useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import {
   ArrowLeftRight,
   Banknote,
@@ -760,6 +760,16 @@ function Calendar({
   const fill = useFillHeight<HTMLDivElement>(24);
   useCalendarMid(fill);
   const today = format(new Date(), "yyyy-MM-dd");
+  const [misfits, setMisfits] = useState<Record<string, boolean>>({});
+  const reportFit = useCallback((id: string, fits: boolean | null) => {
+    setMisfits((prev) => {
+      const next = { ...prev };
+      if (fits === null || fits) delete next[id];
+      else next[id] = true;
+      return Object.keys(next).length === Object.keys(prev).length && Object.keys(next).every((k) => prev[k]) ? prev : next;
+    });
+  }, []);
+  const allFit = Object.keys(misfits).length === 0;
   return (
     <div ref={fill} className="mt-4 flex flex-col rounded-xl border bg-surface p-3 sm:p-4">
       <div className={`grid min-h-0 flex-1 grid-cols-7 items-stretch ${monthRows[Math.ceil((blanks + days.length) / 7)] ?? ""}`}>
@@ -816,7 +826,7 @@ function Calendar({
                       }}
                       className={`w-full cursor-pointer rounded text-foreground transition-opacity duration-100 hover:opacity-75 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-current ${s.is_pending ? "bg-destructive text-destructive-foreground" : colors[h?.color ?? "emerald"]}`}
                     >
-                      <MonthShiftLabel name={h?.name ?? "Hospital"} amount={<Amount hidden={hideAmounts} blur="blur-[3px]">{brlCompact(total)}</Amount>} />
+                      <MonthShiftLabel allFit={allFit} onFit={reportFit} name={h?.name ?? "Hospital"} amount={<Amount hidden={hideAmounts} blur="blur-[3px]">{brlCompact(total)}</Amount>} />
                     </button>
                   );
                 })}
@@ -2278,17 +2288,18 @@ function GoalLine({
   );
 }
 
-function MonthShiftLabel({ name, amount }: { name: string; amount: ReactNode }) {
+function MonthShiftLabel({ name, amount, allFit, onFit }: { name: string; amount: ReactNode; allFit: boolean; onFit: (id: string, fits: boolean | null) => void }) {
   const boxRef = useRef<HTMLSpanElement>(null);
   const probeRef = useRef<HTMLSpanElement>(null);
-  const [fits, setFits] = useState(false);
+  const id = useId();
+  const [wide, setWide] = useState(false);
   useLayoutEffect(() => {
     const box = boxRef.current;
     const probe = probeRef.current;
     if (!box || !probe) return;
     const check = () => {
-      const wide = window.matchMedia("(min-width: 640px)").matches;
-      setFits(wide && probe.scrollWidth <= box.clientWidth);
+      setWide(window.matchMedia("(min-width: 640px)").matches);
+      onFit(id, probe.scrollWidth <= box.clientWidth);
     };
     check();
     const observer = new ResizeObserver(check);
@@ -2297,8 +2308,10 @@ function MonthShiftLabel({ name, amount }: { name: string; amount: ReactNode }) 
     return () => {
       observer.disconnect();
       window.removeEventListener("resize", check);
+      onFit(id, null);
     };
-  }, [name]);
+  }, [name, id, onFit]);
+  const fits = wide && allFit;
   return (
     <span ref={boxRef} className="relative flex min-w-0 items-center justify-center gap-1 px-1 py-1">
       <span ref={probeRef} aria-hidden="true" className="pointer-events-none invisible absolute left-0 top-0 flex gap-1 whitespace-nowrap px-1 text-[10px] font-medium leading-3">
