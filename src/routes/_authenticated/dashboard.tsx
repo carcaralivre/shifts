@@ -978,11 +978,12 @@ function SettingsView({
         <p className="mt-1 text-sm text-muted-foreground">Hospitais, valores e sincronização.</p>
       </div>
       <Tabs defaultValue="hospitals">
-        <TabsList className="grid h-auto w-full grid-cols-2 gap-1 sm:grid-cols-4" aria-label="Seções das configurações">
+        <TabsList className="grid h-auto w-full grid-cols-2 gap-1 sm:grid-cols-5" aria-label="Seções das configurações">
           <TabsTrigger value="hospitals" className="min-h-11 sm:min-h-9">Hospitais</TabsTrigger>
           <TabsTrigger value="types" className="min-h-11 sm:min-h-9">Tipos</TabsTrigger>
           <TabsTrigger value="account" className="min-h-11 sm:min-h-9">Conta</TabsTrigger>
-          <TabsTrigger value="shifts" className="min-h-11 sm:min-h-9">Plantões</TabsTrigger>
+          <TabsTrigger value="password" className="min-h-11 sm:min-h-9">Senha</TabsTrigger>
+          <TabsTrigger value="shifts" className="col-span-2 min-h-11 sm:col-span-1 sm:min-h-9">Plantões</TabsTrigger>
         </TabsList>
         <TabsContent value="hospitals" className="mt-6">
           <section>
@@ -1099,6 +1100,8 @@ function SettingsView({
                   : ""}
             </p>
           </section>
+        </TabsContent>
+        <TabsContent value="password" className="mt-6">
           <PasswordSection />
         </TabsContent>
         <TabsContent value="shifts" className="mt-6">
