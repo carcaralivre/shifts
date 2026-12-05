@@ -1210,6 +1210,10 @@ function ShiftDialog({
       setError("Não repita a mesma data.");
       return;
     }
+    if (!shiftPeriod) {
+      setError("Escolha o período do plantão.");
+      return;
+    }
     if (!shownTimes.start || !shownTimes.end) {
       setError("Preencha o início e o fim do plantão.");
       return;
@@ -1221,7 +1225,7 @@ function ShiftDialog({
       base_amount: Number(f.get("base") || selectedType.base_amount || 0),
       variable_amount: selectedType.has_variable ? Number(f.get("variable") || 0) : 0,
       notes: String(f.get("notes") || "") || null,
-      shift_period: shiftPeriod,
+      shift_period: shiftPeriod as ShiftPeriod,
       start_time: shownTimes.start,
       end_time: shownTimes.end,
       is_pending: pending,
@@ -1363,7 +1367,7 @@ function ShiftDialog({
           </div>
           <div className="space-y-2">
             <Label>
-              Período <span className="font-normal text-muted-foreground">(opcional)</span>
+              Período
             </Label>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-3" role="group" aria-label="Período do plantão">
               {PERIODS.map((p) => (
@@ -1373,7 +1377,7 @@ function ShiftDialog({
                   variant="outline"
                   aria-pressed={shiftPeriod === p.key}
                   onClick={() => {
-                    setShiftPeriod((current) => (current === p.key ? null : p.key));
+                    setShiftPeriod(p.key);
                     setCustomTimes(null);
                   }}
                   disabled={saving}
@@ -1935,7 +1939,6 @@ function ShiftsTableSection({
                 {p.emoji} {p.label}
               </option>
             ))}
-            <option value="none">Sem período</option>
           </select>
         </div>
       </div>

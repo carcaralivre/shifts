@@ -127,6 +127,13 @@
       "when": 1796499645758,
       "tag": "0017_more_shift_periods",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1796499823283,
+      "tag": "0018_require_shift_period",
+      "breakpoints": true
     }
   ]
 }

@@ -273,7 +273,7 @@ export type Database = {
           is_pending: boolean
           notes: string | null
           shift_date: string
-          shift_period: string | null
+          shift_period: string
           shift_type_id: string
           start_time: string
           user_id: string
@@ -289,7 +289,7 @@ export type Database = {
           is_pending?: boolean
           notes?: string | null
           shift_date: string
-          shift_period?: string | null
+          shift_period: string
           shift_type_id: string
           start_time: string
           user_id: string
@@ -304,7 +304,7 @@ export type Database = {
           is_pending?: boolean
           notes?: string | null
           shift_date?: string
-          shift_period?: string | null
+          shift_period?: string
           shift_type_id?: string
           start_time?: string
           user_id?: string

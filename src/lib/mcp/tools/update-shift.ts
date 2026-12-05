@@ -12,7 +12,7 @@ export default defineTool({
     id: z.string().uuid().describe("ID do plantão (de list_shifts)."),
     date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
     shift_type_id: z.string().uuid().optional().describe("Novo tipo (também atualiza o hospital)."),
-    period: z.enum([...PERIOD_KEYS, "none"]).optional(),
+    period: z.enum(PERIOD_KEYS).optional(),
     start_time: time.optional(),
     end_time: time.optional(),
     base_amount: z.number().nonnegative().optional(),
@@ -30,7 +30,7 @@ export default defineTool({
       patch["shift_type_id"] = a.shift_type_id; patch["hospital_id"] = t.data.hospital_id;
     }
     if (a.date) patch["shift_date"] = a.date;
-    if (a.period) patch["shift_period"] = a.period === "none" ? null : a.period;
+    if (a.period) patch["shift_period"] = a.period;
     if (a.start_time) patch["start_time"] = a.start_time;
     if (a.end_time) patch["end_time"] = a.end_time;
     if (a.base_amount !== undefined) patch["base_amount"] = a.base_amount;

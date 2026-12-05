@@ -98,7 +98,6 @@
               "description": "ID do tipo de plantão (define o hospital)."
             },
             "period": {
-              "description": "Período opcional: morning (🌅 Manhã 07–13), day (☀️ Diurno), afternoon (🌇 Tarde 13–19), cinderella (👠 Cinderela 19–00) ou night (🌙 Noturno).",
               "type": "string",
               "enum": [
                 "morning",
@@ -106,7 +105,8 @@
                 "afternoon",
                 "cinderella",
                 "night"
-              ]
+              ],
+              "description": "Período obrigatório: morning (🌅 Manhã 07–13), day (☀️ Diurno), afternoon (🌇 Tarde 13–19), cinderella (👠 Cinderela 19–00) ou night (🌙 Noturno)."
             },
             "start_time": {
               "description": "Início HH:MM (São Paulo).",
@@ -139,7 +139,8 @@
           },
           "required": [
             "date",
-            "shift_type_id"
+            "shift_type_id",
+            "period"
           ],
           "additionalProperties": false
         },
@@ -182,8 +183,7 @@
                 "day",
                 "afternoon",
                 "cinderella",
-                "night",
-                "none"
+                "night"
               ]
             },
             "start_time": {

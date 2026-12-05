@@ -11,7 +11,7 @@ export default defineTool({
   inputSchema: {
     date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).describe("Data do plantão, AAAA-MM-DD."),
     shift_type_id: z.string().uuid().describe("ID do tipo de plantão (define o hospital)."),
-    period: z.enum(PERIOD_KEYS).optional().describe("Período opcional: morning (🌅 Manhã 07–13), day (☀️ Diurno), afternoon (🌇 Tarde 13–19), cinderella (👠 Cinderela 19–00) ou night (🌙 Noturno)."),
+    period: z.enum(PERIOD_KEYS).describe("Período obrigatório: morning (🌅 Manhã 07–13), day (☀️ Diurno), afternoon (🌇 Tarde 13–19), cinderella (👠 Cinderela 19–00) ou night (🌙 Noturno)."),
     start_time: time.optional().describe("Início HH:MM (São Paulo)."),
     end_time: time.optional().describe("Fim HH:MM (São Paulo)."),
     base_amount: z.number().nonnegative().optional().describe("Valor base; padrão do tipo."),
@@ -24,7 +24,7 @@ export default defineTool({
     const db = supabaseForUser(ctx);
     const type = await db.from("shift_types").select("id,hospital_id,base_amount,hours,start_time").eq("id", a.shift_type_id).maybeSingle();
     if (type.error || !type.data || !type.data.hospital_id) return { content: [{ type: "text", text: "Tipo de plantão não encontrado." }], isError: true };
-    const period = a.period ?? null;
+    const period = a.period;
     const times = resolveTimes({ start_time: a.start_time ?? null, end_time: a.end_time ?? null, shift_period: period }, type.data.hours == null ? null : Number(type.data.hours), type.data.start_time);
     const { data, error } = await db.from("shifts").insert({
       user_id: ctx.getUserId()!, shift_date: a.date, hospital_id: type.data.hospital_id, shift_type_id: a.shift_type_id,
