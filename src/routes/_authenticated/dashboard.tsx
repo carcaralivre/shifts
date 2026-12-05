@@ -353,7 +353,7 @@ function Dashboard() {
                       </div>
                     )}
                   </div>
-                  <div className="hidden h-11 items-center rounded-lg border bg-surface p-1 md:flex" role="group" aria-label="Visão da agenda">
+                  <div className="hidden h-11 items-center gap-1 rounded-lg border bg-surface p-1 md:flex" role="group" aria-label="Visão da agenda">
                     <Button variant={scheduleView === "month" ? "secondary" : "ghost"} size="sm" aria-pressed={scheduleView === "month"} onClick={() => changeScheduleView("month")}>Mês</Button>
                     <Button variant={scheduleView === "week" ? "secondary" : "ghost"} size="sm" aria-pressed={scheduleView === "week"} onClick={() => changeScheduleView("week")}>Semana</Button>
                   </div>
