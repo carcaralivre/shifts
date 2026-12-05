@@ -34,7 +34,7 @@
 .weekly-calendar .fc-timegrid-slot-label {border-right-color: var(--grid-sep);}
 .weekly-calendar .fc-timegrid-col, .weekly-calendar .fc-col-header-cell {border-left-color: var(--grid-sep); border-right-color: var(--grid-sep);}
 .weekly-calendar .fc-col-header-cell {border-bottom-color: var(--grid-sep);}
-.weekly-calendar .fc-col-header-cell {padding: 8px 0; font-size: 11px; font-weight: 500; text-transform: uppercase; color: var(--muted-foreground); border-left-color: transparent; border-right-color: transparent;}
+.weekly-calendar .fc-col-header-cell {padding: 8px 0; font-size: 11px; font-weight: 500; text-transform: uppercase; color: var(--muted-foreground);}
 .weekly-calendar .fc-col-header-cell-cushion {padding: 0;}
 .weekly-calendar .fc-theme-standard .fc-scrollgrid {border: 0;}
 .weekly-calendar .fc-theme-standard td, .weekly-calendar .fc-theme-standard th {border-color: var(--grid-sep);}
@@ -70,9 +70,10 @@
 .weekly-calendar .fc-event:hover .fc-event-resizer-end::after {content:""; display:block; height:2px; margin:5px auto 0; width:24px; border-radius:9999px; background: currentColor; opacity:.6;}
 .weekly-calendar .fc-event-mirror {opacity: .8; cursor: grabbing;}
 .weekly-calendar .fc-scrollgrid {overflow: hidden;}
-.weekly-calendar .fc-timegrid-col.weekly-day-hover {background: var(--surface-raised);}
+.weekly-calendar .fc-timegrid-col.weekly-day-hover, .weekly-calendar .fc-col-header-cell.weekly-day-hover {background: var(--surface-raised);}
 .weekly-calendar .fc-timegrid-col.weekly-day-gray, .weekly-calendar .fc-col-header-cell.weekly-day-gray {background: var(--day-mark-gray);}
 .weekly-calendar .fc-timegrid-col.weekly-day-gray.weekly-day-hover, .weekly-calendar .fc-col-header-cell.weekly-day-gray.weekly-day-hover {background: var(--day-mark-gray-hover);}
 .weekly-calendar .fc-timegrid-col.weekly-day-red, .weekly-calendar .fc-col-header-cell.weekly-day-red {background: var(--day-mark-red);}
 .weekly-calendar .fc-timegrid-col.weekly-day-red.weekly-day-hover, .weekly-calendar .fc-col-header-cell.weekly-day-red.weekly-day-hover {background: var(--day-mark-red-hover);}
 @media (prefers-reduced-motion: reduce) { .weekly-calendar .fc-event {transition: none;} }
+.weekly-calendar .fc-col-header-cell:last-child {box-shadow: inset -1px 0 0 var(--grid-sep);}
