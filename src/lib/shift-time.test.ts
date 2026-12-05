@@ -33,3 +33,11 @@ describe("shift times", () => {
     expect(timeRangeLabel(null, null)).toBe("");
   });
 });
+
+describe("partial periods", () => {
+  it("fill their own window", () => {
+    expect(resolveTimes({ start_time: null, end_time: null, shift_period: "morning" }, 12)).toEqual({ start: "07:00", end: "13:00" });
+    expect(resolveTimes({ start_time: null, end_time: null, shift_period: "afternoon" }, 12)).toEqual({ start: "13:00", end: "19:00" });
+    expect(resolveTimes({ start_time: null, end_time: null, shift_period: "cinderella" }, 12)).toEqual({ start: "19:00", end: "00:00" });
+  });
+});

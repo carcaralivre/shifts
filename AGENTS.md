@@ -22,3 +22,4 @@
 - Expose shifts to AI agents through the OAuth-protected MCP server in src/lib/mcp, one tool per file, using the caller's token so existing row rules keep each doctor's data private.
 - The login page honours a validated ?next= path so the MCP consent flow returns to /.lovable/oauth/consent after sign-in.
 - Audit the six scheduling/finance tables with immutable database-triggered row images and caller attribution; serialize account writes/restores, replay reverse events under caller RLS in one transaction, and require a fresh preview plus confirmation so published clients are covered without UI changes.
+- Define shift periods (keys, labels, emojis, default windows) once in src/lib/shift-time.ts PERIODS; UI, iCal and MCP read from it so a new period cannot drift between surfaces.

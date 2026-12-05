@@ -1,3 +1,4 @@
+import { PERIOD_KEYS } from "@/lib/shift-time";
 import { defineTool } from "@lovable.dev/mcp-js";
 import { z } from "zod";
 import { supabaseForUser } from "../supabase";
@@ -11,7 +12,7 @@ export default defineTool({
     id: z.string().uuid().describe("ID do plantão (de list_shifts)."),
     date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
     shift_type_id: z.string().uuid().optional().describe("Novo tipo (também atualiza o hospital)."),
-    period: z.enum(["day", "night", "none"]).optional(),
+    period: z.enum([...PERIOD_KEYS, "none"]).optional(),
     start_time: time.optional(),
     end_time: time.optional(),
     base_amount: z.number().nonnegative().optional(),

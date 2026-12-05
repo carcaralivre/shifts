@@ -1,6 +1,6 @@
 import { useFillHeight } from "@/hooks/use-fill-height";
 import { ClientOnly, createFileRoute, useNavigate } from "@tanstack/react-router";
-import { resolveTimes, endsNextDay, addHours, timeRangeLabel, type TimeRange } from "@/lib/shift-time";
+import { resolveTimes, endsNextDay, addHours, timeRangeLabel, PERIODS, periodEmoji, periodRank, type TimeRange } from "@/lib/shift-time";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useFinancialPreference } from "@/hooks/use-financial-preference";
 import { useCalendarMid } from "@/hooks/use-calendar-mid";
@@ -150,12 +150,11 @@ function Amount({ hidden, children, blur = "blur-[6px]" }: { hidden: boolean; ch
   );
 }
 const monthLabel = (d: Date) => format(d, "MMMM yyyy", { locale: ptBR });
-const periodEmoji = (period: ShiftPeriod | null) => (period === "day" ? "☀️" : period === "night" ? "🌙" : "");
 const shiftHours = (name: string | undefined) => {
   const m = /(\d+)\s*h/i.exec(name ?? "");
   return m ? Number(m[1]) : Number.MAX_SAFE_INTEGER;
 };
-const dayPeriodRank = (s: Shift) => (s.shift_period === "day" ? 0 : s.shift_period === "night" ? 2 : 1);
+const dayPeriodRank = (s: Shift) => periodRank(s.shift_period);
 function compareShiftsByDay(a: Shift, b: Shift, types: ShiftType[]) {
   const ah = shiftHours(types.find((t) => t.id === a.shift_type_id)?.name);
   const bh = shiftHours(types.find((t) => t.id === b.shift_type_id)?.name);
@@ -1366,27 +1365,24 @@ function ShiftDialog({
             <Label>
               Período <span className="font-normal text-muted-foreground">(opcional)</span>
             </Label>
-            <div className="grid grid-cols-2 gap-2" role="group" aria-label="Período do plantão">
-              <Button
-                type="button"
-                variant="outline"
-                aria-pressed={shiftPeriod === "day"}
-                onClick={() => setShiftPeriod((current) => (current === "day" ? null : "day"))}
-                disabled={saving}
-                className={shiftPeriod === "day" ? "border-foreground bg-surface-raised text-foreground" : ""}
-              >
-                <span aria-hidden="true">☀️</span>Diurno
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                aria-pressed={shiftPeriod === "night"}
-                onClick={() => setShiftPeriod((current) => (current === "night" ? null : "night"))}
-                disabled={saving}
-                className={shiftPeriod === "night" ? "border-foreground bg-surface-raised text-foreground" : ""}
-              >
-                <span aria-hidden="true">🌙</span>Noturno
-              </Button>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3" role="group" aria-label="Período do plantão">
+              {PERIODS.map((p) => (
+                <Button
+                  key={p.key}
+                  type="button"
+                  variant="outline"
+                  aria-pressed={shiftPeriod === p.key}
+                  onClick={() => {
+                    setShiftPeriod((current) => (current === p.key ? null : p.key));
+                    setCustomTimes(null);
+                  }}
+                  disabled={saving}
+                  className={shiftPeriod === p.key ? "border-foreground bg-surface-raised text-foreground" : ""}
+                >
+                  <span aria-hidden="true">{p.emoji}</span>
+                  {p.label}
+                </Button>
+              ))}
             </div>
           </div>
           <div className="space-y-2">
@@ -1777,7 +1773,6 @@ function sortShifts(rows: Shift[], key: SortKey, dir: SortDir, hospitals: Hospit
   const name = (s: Shift) => hospitals.find((h) => h.id === s.hospital_id)?.name ?? "";
   const typeName = (s: Shift) => types.find((t) => t.id === s.shift_type_id)?.name ?? "";
   const value = (s: Shift) => Number(s.base_amount) + Number(s.variable_amount);
-  const periodRank = (s: Shift) => (s.shift_period === "day" ? 0 : s.shift_period === "night" ? 1 : 2);
   const cmp = (a: Shift, b: Shift) => {
     switch (key) {
       case "date":
@@ -1789,7 +1784,7 @@ function sortShifts(rows: Shift[], key: SortKey, dir: SortDir, hospitals: Hospit
       case "type":
         return typeName(a).localeCompare(typeName(b), "pt-BR");
       case "period":
-        return periodRank(a) - periodRank(b);
+        return periodRank(a.shift_period) - periodRank(b.shift_period);
       case "value":
         return value(a) - value(b);
       default:
@@ -1935,8 +1930,11 @@ function ShiftsTableSection({
           <Label htmlFor="filter-period">Período</Label>
           <select id="filter-period" value={period} onChange={(e) => setPeriod(e.target.value)} className={selectClass}>
             <option value="all">Todos</option>
-            <option value="day">☀️ Diurno</option>
-            <option value="night">🌙 Noturno</option>
+            {PERIODS.map((p) => (
+              <option key={p.key} value={p.key}>
+                {p.emoji} {p.label}
+              </option>
+            ))}
             <option value="none">Sem período</option>
           </select>
         </div>

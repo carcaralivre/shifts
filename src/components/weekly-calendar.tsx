@@ -1,3 +1,4 @@
+import { periodEmoji } from "@/lib/shift-time";
 import { useCalendarMid } from "@/hooks/use-calendar-mid";
 import { useFillHeight } from "@/hooks/use-fill-height";
 import FullCalendar from "@fullcalendar/react";
@@ -114,7 +115,7 @@ export function WeeklyCalendar({ date, shifts, hospitals, types, colors, dayMark
     const dates = shiftEventDates(shift, type);
     return {
       id: shift.id,
-      title: `${shift.is_pending ? "🚨 " : ""}${hospital?.name ?? "Hospital"} ${type?.name ?? "Plantão"}${shift.shift_period === "night" ? " 🌙" : shift.shift_period === "day" ? " ☀️" : ""}`,
+      title: `${shift.is_pending ? "🚨 " : ""}${hospital?.name ?? "Hospital"} ${type?.name ?? "Plantão"}${shift.shift_period ? ` ${periodEmoji(shift.shift_period)}` : ""}`,
       ...dates,
       durationEditable: !dates.allDay,
       extendedProps: { amount: formatAmount(Number(shift.base_amount) + Number(shift.variable_amount)) },

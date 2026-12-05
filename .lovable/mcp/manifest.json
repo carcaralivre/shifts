@@ -98,10 +98,13 @@
               "description": "ID do tipo de plantão (define o hospital)."
             },
             "period": {
-              "description": "Período opcional: day (☀️) ou night (🌙).",
+              "description": "Período opcional: morning (🌅 Manhã 07–13), day (☀️ Diurno), afternoon (🌇 Tarde 13–19), cinderella (👠 Cinderela 19–00) ou night (🌙 Noturno).",
               "type": "string",
               "enum": [
+                "morning",
                 "day",
+                "afternoon",
+                "cinderella",
                 "night"
               ]
             },
@@ -175,7 +178,10 @@
             "period": {
               "type": "string",
               "enum": [
+                "morning",
                 "day",
+                "afternoon",
+                "cinderella",
                 "night",
                 "none"
               ]

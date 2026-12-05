@@ -1,0 +1,2 @@
+ALTER TABLE public.shifts DROP CONSTRAINT shifts_shift_period_check;
+ALTER TABLE public.shifts ADD CONSTRAINT shifts_shift_period_check CHECK (shift_period IS NULL OR shift_period = ANY (ARRAY['day','night','morning','afternoon','cinderella']));

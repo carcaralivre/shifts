@@ -1,6 +1,6 @@
 import { defineTool } from "@lovable.dev/mcp-js";
 import { z } from "zod";
-import { resolveTimes } from "@/lib/shift-time";
+import { resolveTimes, PERIOD_KEYS } from "@/lib/shift-time";
 import { supabaseForUser } from "../supabase";
 
 const time = z.string().regex(/^\d{2}:\d{2}$/);
@@ -11,7 +11,7 @@ export default defineTool({
   inputSchema: {
     date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).describe("Data do plantão, AAAA-MM-DD."),
     shift_type_id: z.string().uuid().describe("ID do tipo de plantão (define o hospital)."),
-    period: z.enum(["day", "night"]).optional().describe("Período opcional: day (☀️) ou night (🌙)."),
+    period: z.enum(PERIOD_KEYS).optional().describe("Período opcional: morning (🌅 Manhã 07–13), day (☀️ Diurno), afternoon (🌇 Tarde 13–19), cinderella (👠 Cinderela 19–00) ou night (🌙 Noturno)."),
     start_time: time.optional().describe("Início HH:MM (São Paulo)."),
     end_time: time.optional().describe("Fim HH:MM (São Paulo)."),
     base_amount: z.number().nonnegative().optional().describe("Valor base; padrão do tipo."),

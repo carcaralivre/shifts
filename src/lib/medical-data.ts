@@ -2,7 +2,7 @@ import { supabase } from "@/integrations/supabase/client";
 
 export type Hospital = { id: string; name: string; color: string; payment_day: number; payment_delay: number; archived: boolean };
 export type ShiftType = { id: string; hospital_id: string | null; name: string; base_amount: number; has_variable: boolean; hours: number | null; start_time: string | null; archived: boolean };
-export type ShiftPeriod = "day" | "night";
+export type ShiftPeriod = import("./shift-time").PeriodKey;
 export type Shift = { id: string; shift_date: string; hospital_id: string; shift_type_id: string; base_amount: number; variable_amount: number; notes: string | null; shift_period: ShiftPeriod | null; start_time: string | null; end_time: string | null; is_pending: boolean; created_at: string };
 
 export async function loadMedicalData() {
