@@ -372,19 +372,6 @@ function Dashboard() {
                 </p>
               </div>
               <div className="flex shrink-0 items-center gap-2">
-                {mobilePanel === "financial" && (
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    className="size-11"
-                    aria-label={amountsHidden ? "Mostrar valores" : "Ocultar valores"}
-                    aria-pressed={!amountsHidden}
-                    title={amountsHidden ? "Mostrar valores" : "Ocultar valores"}
-                    onClick={toggleAmountsVisibility}
-                  >
-                    {amountsHidden ? <EyeOff strokeWidth={1.5} /> : <Eye strokeWidth={1.5} />}
-                  </Button>
-                )}
                 <Button
                   variant="outline"
                   size="icon"
@@ -531,17 +518,6 @@ function Dashboard() {
                         variant="outline"
                         size="sm"
                         className="min-h-11 sm:min-h-9"
-                        aria-label={amountsHidden ? "Mostrar valores" : "Ocultar valores"}
-                        aria-pressed={!amountsHidden}
-                        title={amountsHidden ? "Mostrar valores" : "Ocultar valores"}
-                        onClick={toggleAmountsVisibility}
-                      >
-                        {amountsHidden ? <EyeOff strokeWidth={1.5} /> : <Eye strokeWidth={1.5} />}
-                      </Button>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        className="min-h-11 sm:min-h-9"
                         aria-label={finMode === "pay" ? "Ver geração do mês" : "Ver recebimentos do mês"}
                         title={finMode === "pay" ? "Ver geração do mês" : "Ver recebimentos do mês"}
                         onClick={() => setFinMode((m) => (m === "pay" ? "gen" : "pay"))}
@@ -557,7 +533,20 @@ function Dashboard() {
                 <MonthNav date={paymentMonth} setDate={setPaymentMonth} minDate={new Date(2026, 8, 1)} />
                 <div className="mt-4 rounded-xl bg-sidebar p-5 text-sidebar-foreground">
                   <p className="text-sm text-sidebar-muted">{finMode === "pay" ? "Total previsto" : "Total gerado"}</p>
-                  <p className="mt-2 font-mono text-3xl font-semibold"><Amount hidden={amountsHidden}>{brl(total)}</Amount></p>
+                  <div className="mt-2 flex items-center justify-between gap-2">
+                    <p className="font-mono text-3xl font-semibold"><Amount hidden={amountsHidden}>{brl(total)}</Amount></p>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="size-11 shrink-0 text-sidebar-muted sm:size-8"
+                      aria-label={amountsHidden ? "Mostrar valores" : "Ocultar valores"}
+                      aria-pressed={!amountsHidden}
+                      title={amountsHidden ? "Mostrar valores" : "Ocultar valores"}
+                      onClick={toggleAmountsVisibility}
+                    >
+                      {amountsHidden ? <EyeOff strokeWidth={1.5} /> : <Eye strokeWidth={1.5} />}
+                    </Button>
+                  </div>
                   <p className="mt-3 text-xs text-sidebar-muted">
                     {finMode === "pay" ? "Pagamento em" : "Plantões de"} {monthLabel(paymentMonth)}
                   </p>
