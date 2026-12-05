@@ -538,7 +538,7 @@ function Dashboard() {
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="size-11 shrink-0 text-sidebar-muted sm:size-8"
+                      className="size-11 shrink-0 text-sidebar-muted hover:bg-transparent hover:text-sidebar-foreground sm:size-8"
                       aria-label={amountsHidden ? "Mostrar valores" : "Ocultar valores"}
                       aria-pressed={!amountsHidden}
                       title={amountsHidden ? "Mostrar valores" : "Ocultar valores"}
