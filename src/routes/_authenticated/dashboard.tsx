@@ -410,7 +410,7 @@ function Dashboard() {
             </div>
             <div className={`grid gap-6 ${financialOpen ? "md:grid-cols-[1.35fr_0.85fr]" : "grid-cols-1"}`}>
               <section className={`min-w-0 ${mobilePanel === "financial" ? "hidden md:block" : ""}`}>
-                <div className="mb-5 hidden items-center justify-between gap-3 md:flex md:flex-wrap">
+                <div className="mb-5 hidden min-h-14 items-center justify-between gap-3 md:flex">
                   <div className="min-w-0">
                     <h1 className="font-display text-2xl font-semibold">Agenda</h1>
                     <p className="mt-1 text-sm text-muted-foreground">Sua escala {scheduleView === "week" ? "semanal" : "mensal"} por hospital.</p>
@@ -509,20 +509,26 @@ function Dashboard() {
                 onClick={toggleFinancialOpen}
               ><ChevronLeft strokeWidth={1.5} /></Button>}
               <aside className={`relative min-w-0 md:border-l md:pl-6 ${mobilePanel === "agenda" ? "hidden" : "block"} ${financialOpen ? "md:block" : "md:hidden"}`} aria-label="Painel financeiro">
+                <div className="absolute inset-y-0 -left-3 hidden w-6 md:block">
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="sticky top-[calc(50vh-16px)] z-10 -ml-9 -mb-8 hidden h-8 w-6 rounded-full bg-background text-muted-foreground md:inline-flex"
+                  className="sticky top-[calc(50vh-16px)] z-10 h-8 w-6 rounded-full bg-background text-muted-foreground"
                   aria-label="Recolher painel financeiro"
                   aria-expanded={true}
                   title="Recolher painel financeiro"
                   onClick={toggleFinancialOpen}
                 ><ChevronRight strokeWidth={1.5} /></Button>
-                <div className="mb-5 hidden md:block">
-                  <div className="flex items-center justify-end gap-3 md:justify-between">
+                </div>
+                <div className="mb-5 hidden min-h-14 items-center justify-between gap-3 md:flex">
+                  <div className="min-w-0">
                     <h2 className="hidden font-display text-2xl font-semibold md:block">
                       {finMode === "pay" ? "Recebimentos" : "Geração"}
                     </h2>
+                    <p className="mt-1 text-sm text-muted-foreground">
+                      {finMode === "pay" ? "Mês a mês." : "Produzido no mês."}
+                    </p>
+                  </div>
                     <div className="flex items-center gap-2">
                       <Button
                         variant="outline"
@@ -535,10 +541,6 @@ function Dashboard() {
                         <ArrowLeftRight strokeWidth={1.5} />
                       </Button>
                     </div>
-                  </div>
-                  <p className="mt-1 hidden text-sm text-muted-foreground md:block">
-                    {finMode === "pay" ? "Mês a mês." : "Produzido no mês."}
-                  </p>
                 </div>
                 <MonthNav date={paymentMonth} setDate={setPaymentMonth} minDate={new Date(2026, 8, 1)} />
                 <div className="mt-4 rounded-xl bg-sidebar p-5 text-sidebar-foreground">
