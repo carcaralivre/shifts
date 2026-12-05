@@ -16,3 +16,8 @@
 # Marcações na semana
 - [x] Compartilhar as marcações cinza/vermelha e o ciclo de botão direito com a visão mensal.
 - [x] Conferir cores, persistência e troca de visão em conta de teste sem alterar dados reais.
+
+# Agenda no celular
+- [x] Compactar Novo plantão para + e alinhar a navegação do mês.
+- [x] Retirar o recolhimento financeiro do celular e trocar filtros por menu de hospitais.
+- [x] Conferir em 375px e 393px e preservar os controles do computador.

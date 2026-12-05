@@ -32,6 +32,7 @@ import {
   ChevronsUpDown,
   ChevronUp,
   Copy,
+  Filter,
   Loader2,
   LogOut,
   Pencil,
@@ -40,6 +41,13 @@ import {
   Trash2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuCheckboxItem,
+  DropdownMenuLabel,
+} from "@/components/ui/dropdown-menu";
 import {
   Dialog,
   DialogContent,
@@ -326,12 +334,14 @@ function Dashboard() {
           {section === "agenda" ? (
             <div className={`grid gap-6 ${financialOpen ? "lg:grid-cols-[1.35fr_0.85fr]" : "grid-cols-1"}`}>
               <section className="min-w-0">
-                <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-                  <div>
+                <div className="mb-5 flex items-center justify-between gap-3 sm:flex-wrap">
+                  <div className="min-w-0">
                     <h1 className="font-display text-2xl font-semibold">Agenda de plantões</h1>
                     <p className="mt-1 text-sm text-muted-foreground">Sua escala {scheduleView === "week" ? "semanal" : "mensal"} por hospital.</p>
                   </div>
                   <Button
+                    aria-label="Novo plantão"
+                    className="size-11 shrink-0 p-0 sm:h-9 sm:w-auto sm:px-4 sm:py-2"
                     onClick={() => {
                       setEditingShift(null);
                       setNewShiftDate(null);
@@ -341,7 +351,7 @@ function Dashboard() {
                     disabled={!hospitals.length || !shiftTypes.length}
                   >
                     <Plus strokeWidth={1.5} />
-                    Novo plantão
+                    <span className="hidden sm:inline">Novo plantão</span>
                   </Button>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
@@ -355,17 +365,46 @@ function Dashboard() {
                       </div>
                     )}
                   </div>
+                  {hospitals.length > 1 && (
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button
+                          variant="outline"
+                          size="icon"
+                          aria-label="Filtrar hospitais"
+                          className={`size-11 shrink-0 md:hidden ${hiddenHospitals.length ? "border-primary text-primary" : ""}`}
+                        >
+                          <Filter strokeWidth={1.5} />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end" className="w-64 max-w-[calc(100vw-24px)] data-[state=open]:animate-none data-[state=closed]:animate-none">
+                        <DropdownMenuLabel>Hospitais</DropdownMenuLabel>
+                        {hospitals.map((h) => (
+                          <DropdownMenuCheckboxItem
+                            key={h.id}
+                            checked={!hiddenHospitals.includes(h.id)}
+                            onSelect={(event) => event.preventDefault()}
+                            onCheckedChange={(checked) => setHiddenHospitals((current) => checked ? current.filter((id) => id !== h.id) : current.includes(h.id) ? current : [...current, h.id])}
+                            className="min-h-11 gap-2 [&_svg]:stroke-[1.5]"
+                          >
+                            <span className={`size-3 shrink-0 rounded-full ${colors[h.color]}`} />
+                            <span className="break-words">{h.name}</span>
+                          </DropdownMenuCheckboxItem>
+                        ))}
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  )}
                   <div className="hidden h-11 items-center gap-1 rounded-lg border bg-surface p-1 md:flex" role="group" aria-label="Visão da agenda">
                     <Button variant={scheduleView === "month" ? "secondary" : "ghost"} size="sm" aria-pressed={scheduleView === "month"} onClick={() => changeScheduleView("month")}>Mês</Button>
                     <Button variant={scheduleView === "week" ? "secondary" : "ghost"} size="sm" aria-pressed={scheduleView === "week"} onClick={() => changeScheduleView("week")}>Semana</Button>
                   </div>
-                  <Button variant="outline" className="h-11 lg:hidden" aria-label={financialOpen ? "Recolher painel financeiro" : "Mostrar painel financeiro"} aria-expanded={financialOpen} onClick={toggleFinancialOpen}>
+                  <Button variant="outline" className="hidden h-11 md:inline-flex lg:hidden" aria-label={financialOpen ? "Recolher painel financeiro" : "Mostrar painel financeiro"} aria-expanded={financialOpen} onClick={toggleFinancialOpen}>
                     {financialOpen ? <ChevronRight strokeWidth={1.5} /> : <ChevronLeft strokeWidth={1.5} />}
                     <span>{finMode === "pay" ? "Recebimentos" : "Geração"}</span>
                   </Button>
                 </div>
                 {hospitals.length > 1 && (
-                  <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Filtrar hospitais">
+                  <div className="mt-3 hidden flex-wrap gap-2 md:flex" role="group" aria-label="Filtrar hospitais">
                     {hospitals.map((h) => {
                       const visible = !hiddenHospitals.includes(h.id);
                       return (
@@ -434,7 +473,7 @@ function Dashboard() {
                 title="Mostrar painel financeiro"
                 onClick={toggleFinancialOpen}
               ><ChevronLeft strokeWidth={1.5} /></Button>}
-              {financialOpen && <aside className="relative min-w-0 border-t pt-6 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0" aria-label="Painel financeiro">
+              <aside className={`relative min-w-0 border-t pt-6 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0 ${financialOpen ? "" : "md:hidden"}`} aria-label="Painel financeiro">
                 <Button
                   variant="ghost"
                   size="icon"
@@ -500,7 +539,7 @@ function Dashboard() {
                     <Empty text={finMode === "pay" ? "Nenhum recebimento previsto." : "Nenhum plantão neste mês."} />
                   )}
                 </div>
-              </aside>}
+              </aside>
             </div>
           ) : (
             <SettingsView
@@ -591,18 +630,19 @@ function Dashboard() {
 function MonthNav({ date, setDate, minDate }: { date: Date; setDate: (d: Date) => void; minDate?: Date | undefined }) {
   const canGoBack = !minDate || date > minDate;
   return (
-    <div className="flex h-11 items-center justify-between rounded-lg border bg-surface px-2">
+    <div className="flex h-11 min-w-0 items-center justify-between rounded-lg border bg-surface sm:px-2">
       <Button
         variant="ghost"
         size="icon"
+        className="size-11 shrink-0 sm:size-9"
         aria-label="Mês anterior"
         disabled={!canGoBack}
         onClick={() => setDate(subMonths(date, 1))}
       >
         <ChevronLeft strokeWidth={1.5} />
       </Button>
-      <span className="font-display text-base font-semibold capitalize">{monthLabel(date)}</span>
-      <Button variant="ghost" size="icon" aria-label="Próximo mês" onClick={() => setDate(addMonths(date, 1))}>
+      <span className="whitespace-nowrap font-display text-sm font-semibold capitalize sm:text-base">{monthLabel(date)}</span>
+      <Button variant="ghost" size="icon" className="size-11 shrink-0 sm:size-9" aria-label="Próximo mês" onClick={() => setDate(addMonths(date, 1))}>
         <ChevronRight strokeWidth={1.5} />
       </Button>
     </div>
