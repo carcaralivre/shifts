@@ -55,7 +55,7 @@ function Consent() {
     <main className="flex min-h-dvh items-center justify-center bg-background px-4">
       <div className="w-full max-w-sm rounded-xl border bg-card p-6">
         <h1 className="font-display text-xl font-semibold">Conectar {clientName} aos seus plantões</h1>
-        <p className="mt-2 text-sm text-muted-foreground">Conectado como <strong>{user}</strong>. {clientName} poderá ver, criar e editar seus plantões em seu nome.</p>
+        <p className="mt-2 text-sm text-muted-foreground">Conectado como <strong>{user}</strong>. {clientName} poderá gerenciar seus plantões, hospitais, tipos, recebimentos, metas e marcações, inclusive excluir plantões.</p>
         {error && <p role="alert" className="mt-4 rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">{error}</p>}
         <div className="mt-6 flex flex-col gap-2">
           <Button className="h-11" disabled={busy} onClick={() => decide(true)}>{busy && <Loader2 className="animate-spin" strokeWidth={1.5} />}Permitir</Button>

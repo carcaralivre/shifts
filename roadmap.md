@@ -33,3 +33,8 @@
 # Tablet igual ao computador
 - [x] Usar agenda e financeiro lado a lado e os mesmos controles de recolhimento no tablet.
 - [x] Conferir mês, semana e recolhimento em tablet, computador e celular com conta temporária; registros de teste removidos.
+
+# Mais ações para agentes
+- [x] Permitir excluir plantões e gerenciar hospitais e tipos sem apagar histórico.
+- [x] Permitir consultar e atualizar recebimentos, metas e marcações de dias.
+- [x] Validar regras, testar em conta isolada e gerar o catálogo atualizado.

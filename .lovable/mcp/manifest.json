@@ -19,7 +19,7 @@
       {
         "name": "list_hospitals_and_shift_types",
         "title": "Listar hospitais e tipos de plantão",
-        "description": "Lista os hospitais ativos e os tipos de plantão (com valor base e duração) do médico conectado.",
+        "description": "Lista hospitais e tipos do médico conectado, com IDs, cores, pagamento, remuneração e duração; por padrão mostra só os ativos.",
         "annotations": {
           "readOnlyHint": true,
           "idempotentHint": true,
@@ -28,7 +28,13 @@
         "inputSchema": {
           "$schema": "https://json-schema.org/draft/2020-12/schema",
           "type": "object",
-          "properties": {},
+          "properties": {
+            "include_archived": {
+              "default": false,
+              "description": "Incluir hospitais e tipos arquivados.",
+              "type": "boolean"
+            }
+          },
           "additionalProperties": false
         },
         "outputSchema": null
@@ -199,6 +205,435 @@
           },
           "required": [
             "id"
+          ],
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "delete_shift",
+        "title": "Excluir plantão",
+        "description": "Exclui permanentemente um plantão do médico conectado; use o ID obtido em list_shifts.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "ID do plantão a excluir."
+            }
+          },
+          "required": [
+            "id"
+          ],
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "create_hospital",
+        "title": "Criar hospital",
+        "description": "Cria um hospital para o médico conectado, com cor e regra de pagamento.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            "color": {
+              "default": "emerald",
+              "description": "Cor da agenda; opções: emerald, sage, olive, teal, blue, gray, gold, cocoa, rose ou plum.",
+              "type": "string",
+              "enum": [
+                "emerald",
+                "sage",
+                "olive",
+                "teal",
+                "blue",
+                "gray",
+                "gold",
+                "cocoa",
+                "rose",
+                "plum"
+              ]
+            },
+            "payment_day": {
+              "default": 10,
+              "description": "Dia do mês do pagamento.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 31
+            },
+            "payment_delay": {
+              "default": 1,
+              "description": "Defasagem em meses: 0, 1 ou 2.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2
+            }
+          },
+          "required": [
+            "name"
+          ],
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "update_hospital",
+        "title": "Editar ou arquivar hospital",
+        "description": "Edita nome, cor ou pagamento de um hospital. Arquivar também arquiva seus tipos e preserva todos os plantões; desarquivar não reativa os tipos automaticamente.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            "color": {
+              "type": "string",
+              "enum": [
+                "emerald",
+                "sage",
+                "olive",
+                "teal",
+                "blue",
+                "gray",
+                "gold",
+                "cocoa",
+                "rose",
+                "plum"
+              ]
+            },
+            "payment_day": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 31
+            },
+            "payment_delay": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2
+            },
+            "archived": {
+              "description": "true arquiva sem apagar o histórico; false desarquiva só o hospital.",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "id"
+          ],
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "create_shift_type",
+        "title": "Criar tipo de plantão",
+        "description": "Cria um tipo de plantão vinculado a um hospital ativo do médico conectado.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "hospital_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            "base_amount": {
+              "type": "number",
+              "minimum": 0
+            },
+            "has_variable": {
+              "default": false,
+              "description": "Se o tipo costuma ter valor variável de produção.",
+              "type": "boolean"
+            },
+            "hours": {
+              "description": "Duração em horas; null ou omitido para duração não definida.",
+              "anyOf": [
+                {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "maximum": 48
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "start_time": {
+              "description": "Horário inicial padrão HH:MM; tem prioridade sobre o cálculo pela duração.",
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "hospital_id",
+            "name",
+            "base_amount"
+          ],
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "update_shift_type",
+        "title": "Editar ou arquivar tipo de plantão",
+        "description": "Edita os padrões de um tipo ou o arquiva sem apagar plantões antigos; só os campos enviados mudam.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "hospital_id": {
+              "description": "Novo hospital ativo.",
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            "base_amount": {
+              "type": "number",
+              "minimum": 0
+            },
+            "has_variable": {
+              "type": "boolean"
+            },
+            "hours": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "maximum": 48
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "start_time": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "archived": {
+              "description": "Arquivar não altera nem exclui o histórico de plantões.",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "id"
+          ],
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "get_month_finance",
+        "title": "Consultar financeiro do mês",
+        "description": "Lista os hospitais já marcados como recebidos e as metas de um mês AAAA-MM, a partir de 2026-09.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "month": {
+              "type": "string",
+              "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+            }
+          },
+          "required": [
+            "month"
+          ],
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "set_payment_received",
+        "title": "Marcar recebimento",
+        "description": "Marca ou desmarca o recebimento de um hospital em um mês AAAA-MM, a partir de 2026-09; não movimenta dinheiro.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "hospital_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "month": {
+              "type": "string",
+              "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+            },
+            "received": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "hospital_id",
+            "month",
+            "received"
+          ],
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "set_revenue_goal",
+        "title": "Definir meta de receita",
+        "description": "Define ou remove a meta de um mês AAAA-MM (mínimo 2026-09), ou a meta padrão com month=default; amount=null remove.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "month": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "const": "default"
+                },
+                {
+                  "type": "string",
+                  "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+                }
+              ]
+            },
+            "amount": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "month",
+            "amount"
+          ],
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "set_day_mark",
+        "title": "Marcar um dia",
+        "description": "Define a marcação cinza ou vermelha de uma data, independente dos plantões; mark=none remove a marcação.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "date": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "mark": {
+              "type": "string",
+              "enum": [
+                "gray",
+                "red",
+                "none"
+              ]
+            }
+          },
+          "required": [
+            "date",
+            "mark"
           ],
           "additionalProperties": false
         },
