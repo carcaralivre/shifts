@@ -377,7 +377,7 @@ function Dashboard() {
             <div className="mb-5 flex items-center justify-between gap-3 md:hidden">
               <div className="min-w-0">
                 <h1 className="font-display text-2xl font-semibold">
-                  {mobilePanel === "agenda" ? "Agenda de plantões" : finMode === "pay" ? "Recebimentos" : "Geração"}
+                  {mobilePanel === "agenda" ? "Agenda" : finMode === "pay" ? "Recebimentos" : "Geração"}
                 </h1>
                 <p className="mt-1 text-sm text-muted-foreground">
                   {mobilePanel === "agenda" ? "Sua escala mensal por hospital." : finMode === "pay" ? "Mês a mês." : "Produzido no mês."}
@@ -412,7 +412,7 @@ function Dashboard() {
               <section className={`min-w-0 ${mobilePanel === "financial" ? "hidden md:block" : ""}`}>
                 <div className="mb-5 hidden items-center justify-between gap-3 md:flex md:flex-wrap">
                   <div className="min-w-0">
-                    <h1 className="font-display text-2xl font-semibold">Agenda de plantões</h1>
+                    <h1 className="font-display text-2xl font-semibold">Agenda</h1>
                     <p className="mt-1 text-sm text-muted-foreground">Sua escala {scheduleView === "week" ? "semanal" : "mensal"} por hospital.</p>
                   </div>
                   {newShiftButton}
