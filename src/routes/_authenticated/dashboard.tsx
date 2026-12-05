@@ -329,7 +329,7 @@ function Dashboard() {
     </Button>
   );
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="min-h-dvh bg-background text-foreground">
       <header className="sticky top-0 z-20 flex min-h-16 items-center justify-between gap-3 border-b border-sidebar-border bg-sidebar px-3 py-2 text-sidebar-foreground sm:px-6">
         <button type="button" className="flex items-center gap-3 text-left" onClick={() => setSection("agenda")}>
           <CalendarDays size={20} strokeWidth={1.5} />
