@@ -202,7 +202,7 @@ function Dashboard() {
   const [weekDate, setWeekDate] = useState(new Date());
   const [scheduleView, setScheduleView] = useState<"month" | "week">("month");
   const [mobilePanel, setMobilePanel] = useState<"agenda" | "financial">("agenda");
-  const { financialOpen, toggleFinancialOpen } = useFinancialPreference(scheduleView);
+  const { financialOpen, toggleFinancialOpen } = useFinancialPreference();
   const { amountsHidden, toggleAmountsVisibility } = useAmountVisibility();
   const isMobile = useIsMobile();
   const weekStart = startOfWeek(weekDate, { weekStartsOn: 0 });

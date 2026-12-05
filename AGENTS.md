@@ -13,7 +13,7 @@
 - Store the optional shift period on each shift, not its type, because day/night can vary per scheduled occurrence.
 - Use a lazy-loaded FullCalendar time-grid for desktop weekly scheduling; its proven drag/resize engine handles overlaps, midnight continuations and 30-minute snapping.
 - Treat weekly calendar dates as São Paulo wall-clock values in a UTC display container; persist only the occurrence's date/start/end so browser timezone, type defaults and remuneration stay unchanged.
-- Persist desktop/tablet financial-panel visibility in browser storage scoped to the signed-in user with independent month/week values; mobile switches between agenda and financial content using independent local state so desktop preferences stay unchanged.
+- Persist desktop/tablet financial-panel visibility in browser storage scoped to the signed-in user as one value shared by month and week, matching the single amounts-visibility choice; mobile uses independent local state.
 - Use the same dashboard layout from the shared 768px non-mobile breakpoint, with side-by-side finance and shared collapse controls, to prevent a separate tablet layout drifting from desktop.
 - Persist explicit start/end times on every shift; a database trigger resolves legacy writes from type/period defaults so older published clients remain compatible with required schedule columns.
 - Keep monthly calendar start-time ordering in a pure comparator separate from list sorting, so changing calendar order does not change other views.

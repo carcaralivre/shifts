@@ -1,17 +1,15 @@
-export type AgendaView = "month" | "week";
-export type FinancialPreference = Record<AgendaView, boolean>;
-export const DEFAULT_FINANCIAL_PREFERENCE: FinancialPreference = { month: true, week: false };
+export const DEFAULT_FINANCIAL_OPEN = true;
 
 export function financialPreferenceKey(userId: string) {
   return `agenda-financial-panel:${userId}`;
 }
 
-export function parseFinancialPreference(value: string | null): FinancialPreference {
+/** One shared open/closed choice for month and week; older saves kept per view use the month value. */
+export function parseFinancialOpen(value: string | null): boolean {
   try {
     const parsed: unknown = value ? JSON.parse(value) : null;
-    if (typeof parsed === "object" && parsed !== null && "month" in parsed && "week" in parsed && typeof parsed.month === "boolean" && typeof parsed.week === "boolean") {
-      return { month: parsed.month, week: parsed.week };
-    }
+    if (typeof parsed === "boolean") return parsed;
+    if (typeof parsed === "object" && parsed !== null && "month" in parsed && typeof parsed.month === "boolean") return parsed.month;
   } catch { /* Fall back when browser storage is unavailable or malformed. */ }
-  return { ...DEFAULT_FINANCIAL_PREFERENCE };
+  return DEFAULT_FINANCIAL_OPEN;
 }
