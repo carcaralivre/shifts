@@ -389,8 +389,8 @@ function Dashboard() {
                   </div>
                 )}
                 {scheduleView === "week" ? (
-                  <ClientOnly fallback={<div className="mt-4 h-160 animate-pulse rounded-lg bg-surface-raised" />}>
-                    <Suspense fallback={<div className="mt-4 h-160 animate-pulse rounded-lg bg-surface-raised" />}>
+                  <ClientOnly fallback={<CalendarLoading />}>
+                    <Suspense fallback={<CalendarLoading />}>
                       <WeeklyCalendar
                         date={format(weekDate, "yyyy-MM-dd")}
                         shifts={shifts.filter((s) => !hiddenHospitals.includes(s.hospital_id))}
@@ -613,6 +613,17 @@ const monthRows: Record<number, string> = {
   5: "md:grid-rows-[auto_repeat(5,minmax(0,1fr))]",
   6: "md:grid-rows-[auto_repeat(6,minmax(0,1fr))]",
 };
+function CalendarLoading() {
+  const fill = useFillHeight<HTMLDivElement>(24);
+  return (
+    <div
+      ref={fill}
+      role="status"
+      aria-label="Carregando agenda semanal"
+      className="mt-4 animate-pulse rounded-xl border bg-surface-raised p-3 sm:p-4"
+    />
+  );
+}
 function Calendar({
   month,
   shifts,
