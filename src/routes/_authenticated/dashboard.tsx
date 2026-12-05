@@ -3,6 +3,7 @@ import { ClientOnly, createFileRoute, useNavigate } from "@tanstack/react-router
 import { resolveTimes, endsNextDay, addHours, timeRangeLabel, type TimeRange } from "@/lib/shift-time";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useFinancialPreference } from "@/hooks/use-financial-preference";
+import { usePanelEdge } from "@/hooks/use-panel-edge";
 import { useAmountVisibility } from "@/hooks/use-amount-visibility";
 import { weekOfYear, type ScheduleChange } from "@/lib/weekly-schedule";
 import { compareShiftStart } from "@/lib/monthly-schedule";
@@ -22,7 +23,7 @@ import {
   subMonths,
 } from "date-fns";
 import { ptBR } from "date-fns/locale";
-import { lazy, Suspense, useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import {
   ArrowLeftRight,
   Banknote,
@@ -203,6 +204,8 @@ function Dashboard() {
   const [scheduleView, setScheduleView] = useState<"month" | "week">("month");
   const [mobilePanel, setMobilePanel] = useState<"agenda" | "financial">("agenda");
   const { financialOpen, toggleFinancialOpen } = useFinancialPreference();
+  const panelRef = useRef<HTMLElement>(null);
+  usePanelEdge(panelRef);
   const { amountsHidden, toggleAmountsVisibility } = useAmountVisibility();
   const isMobile = useIsMobile();
   const weekStart = startOfWeek(weekDate, { weekStartsOn: 0 });
@@ -523,18 +526,16 @@ function Dashboard() {
                 title="Mostrar painel financeiro"
                 onClick={toggleFinancialOpen}
               ><ChevronLeft strokeWidth={1.5} /></Button>}
-              <aside className={`relative min-w-0 md:border-l md:pl-6 ${mobilePanel === "agenda" ? "hidden" : "block"} ${financialOpen ? "md:block" : "md:hidden"}`} aria-label="Painel financeiro">
-                <div className="absolute inset-y-0 -left-3 hidden w-6 md:block">
+              <aside ref={panelRef} className={`relative min-w-0 md:border-l md:pl-6 ${mobilePanel === "agenda" ? "hidden" : "block"} ${financialOpen ? "md:block" : "md:hidden"}`} aria-label="Painel financeiro">
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="sticky top-[calc(50vh-16px)] z-10 h-8 w-6 rounded-full bg-background text-muted-foreground"
+                  className="fixed top-[calc(50vh-16px)] left-[calc(var(--panel-edge)_-_12px)] z-10 hidden h-8 w-6 rounded-full bg-background text-muted-foreground md:inline-flex"
                   aria-label="Recolher painel financeiro"
                   aria-expanded={true}
                   title="Recolher painel financeiro"
                   onClick={toggleFinancialOpen}
                 ><ChevronRight strokeWidth={1.5} /></Button>
-                </div>
                 <div className="mb-5 hidden min-h-14 items-center justify-between gap-3 md:flex">
                   <div className="min-w-0">
                     <h2 className="hidden font-display text-2xl font-semibold md:block">
