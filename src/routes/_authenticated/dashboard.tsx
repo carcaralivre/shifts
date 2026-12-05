@@ -52,6 +52,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { supabase } from "@/integrations/supabase/client";
 import {
   ensureCalendarFeed,
@@ -843,118 +844,134 @@ function SettingsView({
         <h1 className="font-display text-2xl font-semibold">Configurações</h1>
         <p className="mt-1 text-sm text-muted-foreground">Hospitais, valores e sincronização.</p>
       </div>
-      <section className="mb-8">
-        <div className="mb-3 flex items-center justify-between">
-          <h2 className="font-display text-lg font-semibold">Hospitais</h2>
-          <Button variant="outline" onClick={() => onHospital(null)}>
-            <Plus strokeWidth={1.5} />
-            Adicionar
-          </Button>
-        </div>
-        <div className="grid gap-3 md:grid-cols-2">
-          {hospitals.filter((h) => !h.archived).map((h) => (
-            <article key={h.id} className="rounded-xl border bg-surface p-4">
-              <div className="flex items-start justify-between">
-                <div className="flex items-center gap-3">
-                  <span className={`size-3 rounded-full ${colors[h.color]}`} />
-                  <div>
-                    <p className="text-sm font-medium">{h.name}</p>
-                    <p className="mt-1 text-xs text-muted-foreground">
-                      Dia {h.payment_day} · M+{h.payment_delay}
-                    </p>
+      <Tabs defaultValue="hospitals">
+        <TabsList className="grid h-auto w-full grid-cols-2 gap-1 sm:grid-cols-4" aria-label="Seções das configurações">
+          <TabsTrigger value="hospitals" className="min-h-11 sm:min-h-9">Hospitais</TabsTrigger>
+          <TabsTrigger value="types" className="min-h-11 sm:min-h-9">Tipos</TabsTrigger>
+          <TabsTrigger value="account" className="min-h-11 sm:min-h-9">Conta</TabsTrigger>
+          <TabsTrigger value="shifts" className="min-h-11 sm:min-h-9">Plantões</TabsTrigger>
+        </TabsList>
+        <TabsContent value="hospitals" className="mt-6">
+          <section>
+            <div className="mb-3 flex items-center justify-between">
+              <h2 className="font-display text-lg font-semibold">Hospitais</h2>
+              <Button variant="outline" onClick={() => onHospital(null)}>
+                <Plus strokeWidth={1.5} />
+                Adicionar
+              </Button>
+            </div>
+            <div className="grid gap-3 md:grid-cols-2">
+              {hospitals.filter((h) => !h.archived).map((h) => (
+                <article key={h.id} className="rounded-xl border bg-surface p-4">
+                  <div className="flex items-start justify-between">
+                    <div className="flex items-center gap-3">
+                      <span className={`size-3 rounded-full ${colors[h.color]}`} />
+                      <div>
+                        <p className="text-sm font-medium">{h.name}</p>
+                        <p className="mt-1 text-xs text-muted-foreground">
+                          Dia {h.payment_day} · M+{h.payment_delay}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex">
+                      <Button variant="ghost" size="icon" aria-label="Editar hospital" onClick={() => onHospital(h)}>
+                        <Pencil strokeWidth={1.5} />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        aria-label="Excluir hospital"
+                        onClick={() => onDelete({ table: "hospitals", id: h.id, label: h.name })}
+                      >
+                        <Trash2 strokeWidth={1.5} />
+                      </Button>
+                    </div>
                   </div>
-                </div>
-                <div className="flex">
-                  <Button variant="ghost" size="icon" aria-label="Editar hospital" onClick={() => onHospital(h)}>
-                    <Pencil strokeWidth={1.5} />
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    aria-label="Excluir hospital"
-                    onClick={() => onDelete({ table: "hospitals", id: h.id, label: h.name })}
-                  >
-                    <Trash2 strokeWidth={1.5} />
-                  </Button>
-                </div>
-              </div>
-            </article>
-          ))}
-          {!hospitals.some((h) => !h.archived) && <Empty text="Cadastre seu primeiro hospital." />}
-        </div>
-      </section>
-      <section className="mb-8">
-        <div className="mb-3 flex items-center justify-between">
-          <h2 className="font-display text-lg font-semibold">Tipos de plantão</h2>
-          <Button variant="outline" onClick={() => onType(null)} disabled={!hospitals.length}>
-            <Plus strokeWidth={1.5} />
-            Adicionar
-          </Button>
-        </div>
-        <div className="grid gap-3 md:grid-cols-2">
-          {types.filter((t) => !t.archived).map((t) => (
-            <article key={t.id} className="rounded-xl border bg-surface p-4">
-              <div className="flex items-start justify-between">
-                <div>
-                  <p className="text-sm font-medium">{t.name}</p>
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    {hospitals.find((h) => h.id === t.hospital_id)?.name ?? "Hospital não definido"}
-                  </p>
-                  <p className="mt-1 font-mono text-xs text-muted-foreground">
-                    {brl(Number(t.base_amount))} {t.has_variable ? "+ produção" : ""}
-                  </p>
-                </div>
-                <div className="flex">
-                  <Button variant="ghost" size="icon" aria-label="Editar tipo" onClick={() => onType(t)}>
-                    <Pencil strokeWidth={1.5} />
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    aria-label="Excluir tipo"
-                    onClick={() => onDelete({ table: "shift_types", id: t.id, label: t.name })}
-                  >
-                    <Trash2 strokeWidth={1.5} />
-                  </Button>
-                </div>
-              </div>
-            </article>
-          ))}
-        </div>
-      </section>
-      <DefaultGoalSection key={defaultGoal ?? "none"} value={defaultGoal} onSave={onGoal} />
-      <section className="mb-8">
-        <h2 className="font-display text-lg font-semibold">Calendário externo</h2>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Copie seu link privado para assinar no Google Agenda ou Apple Calendar.
-        </p>
-        <Button className="mt-4" variant="outline" onClick={onFeed} disabled={feedStatus === "copying"}>
-          {feedStatus === "copying" ? (
-            <Loader2 className="animate-spin" strokeWidth={1.5} />
-          ) : feedStatus === "copied" ? (
-            <Check strokeWidth={1.5} />
-          ) : (
-            <Copy strokeWidth={1.5} />
-          )}{" "}
-          {feedStatus === "copying"
-            ? "Gerando link..."
-            : feedStatus === "copied"
-              ? "Link copiado"
-              : "Copiar link privado"}
-        </Button>
-        <p
-          aria-live="polite"
-          className={`mt-2 text-sm ${feedStatus === "error" ? "text-destructive" : "text-muted-foreground"}`}
-        >
-          {feedStatus === "copied"
-            ? "Pronto. O link foi copiado para a área de transferência."
-            : feedStatus === "error"
-              ? "Não foi possível copiar. Verifique a permissão do navegador e tente novamente."
-              : ""}
-        </p>
-      </section>
-      <PasswordSection />
-      <ShiftsTableSection shifts={shifts} hospitals={hospitals} types={types} onEdit={onEditShift} />
+                </article>
+              ))}
+              {!hospitals.some((h) => !h.archived) && <Empty text="Cadastre seu primeiro hospital." />}
+            </div>
+          </section>
+        </TabsContent>
+        <TabsContent value="types" className="mt-6">
+          <section>
+            <div className="mb-3 flex items-center justify-between">
+              <h2 className="font-display text-lg font-semibold">Tipos de plantão</h2>
+              <Button variant="outline" onClick={() => onType(null)} disabled={!hospitals.length}>
+                <Plus strokeWidth={1.5} />
+                Adicionar
+              </Button>
+            </div>
+            <div className="grid gap-3 md:grid-cols-2">
+              {types.filter((t) => !t.archived).map((t) => (
+                <article key={t.id} className="rounded-xl border bg-surface p-4">
+                  <div className="flex items-start justify-between">
+                    <div>
+                      <p className="text-sm font-medium">{t.name}</p>
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        {hospitals.find((h) => h.id === t.hospital_id)?.name ?? "Hospital não definido"}
+                      </p>
+                      <p className="mt-1 font-mono text-xs text-muted-foreground">
+                        {brl(Number(t.base_amount))} {t.has_variable ? "+ produção" : ""}
+                      </p>
+                    </div>
+                    <div className="flex">
+                      <Button variant="ghost" size="icon" aria-label="Editar tipo" onClick={() => onType(t)}>
+                        <Pencil strokeWidth={1.5} />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        aria-label="Excluir tipo"
+                        onClick={() => onDelete({ table: "shift_types", id: t.id, label: t.name })}
+                      >
+                        <Trash2 strokeWidth={1.5} />
+                      </Button>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
+        </TabsContent>
+        <TabsContent value="account" className="mt-6">
+          <DefaultGoalSection key={defaultGoal ?? "none"} value={defaultGoal} onSave={onGoal} />
+          <section className="mb-8">
+            <h2 className="font-display text-lg font-semibold">Calendário externo</h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Copie seu link privado para assinar no Google Agenda ou Apple Calendar.
+            </p>
+            <Button className="mt-4" variant="outline" onClick={onFeed} disabled={feedStatus === "copying"}>
+              {feedStatus === "copying" ? (
+                <Loader2 className="animate-spin" strokeWidth={1.5} />
+              ) : feedStatus === "copied" ? (
+                <Check strokeWidth={1.5} />
+              ) : (
+                <Copy strokeWidth={1.5} />
+              )}{" "}
+              {feedStatus === "copying"
+                ? "Gerando link..."
+                : feedStatus === "copied"
+                  ? "Link copiado"
+                  : "Copiar link privado"}
+            </Button>
+            <p
+              aria-live="polite"
+              className={`mt-2 text-sm ${feedStatus === "error" ? "text-destructive" : "text-muted-foreground"}`}
+            >
+              {feedStatus === "copied"
+                ? "Pronto. O link foi copiado para a área de transferência."
+                : feedStatus === "error"
+                  ? "Não foi possível copiar. Verifique a permissão do navegador e tente novamente."
+                  : ""}
+            </p>
+          </section>
+          <PasswordSection />
+        </TabsContent>
+        <TabsContent value="shifts" className="mt-6">
+          <ShiftsTableSection shifts={shifts} hospitals={hospitals} types={types} onEdit={onEditShift} />
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }
