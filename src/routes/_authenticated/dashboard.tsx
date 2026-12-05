@@ -520,12 +520,12 @@ function Dashboard() {
               </section>
               {portalReady && !financialOpen && createPortal(<button
                 type="button"
-                className="group fixed inset-y-0 right-0 z-30 hidden w-4 cursor-pointer md:block"
+                className="group fixed bottom-0 right-0 top-16 z-10 hidden w-6 cursor-pointer md:block"
                 aria-label="Mostrar painel financeiro"
                 aria-expanded={false}
                 title="Mostrar painel financeiro"
                 onClick={toggleFinancialOpen}
-              ><span className="ml-auto mr-1 block h-full w-px bg-transparent transition-colors duration-100 ease-out group-hover:bg-primary" /></button>, document.body)}
+              ><span className="block h-full w-full bg-linear-to-l from-primary/30 via-primary/10 to-transparent opacity-0 transition-opacity duration-100 ease-out group-hover:opacity-100" /></button>, document.body)}
               <aside className={`relative min-w-0 md:pl-6 ${mobilePanel === "agenda" ? "hidden" : "block"} ${financialOpen ? "md:block" : "md:hidden"}`} aria-label="Painel financeiro">
                 <button
                   type="button"
