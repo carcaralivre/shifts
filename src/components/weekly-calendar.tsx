@@ -118,7 +118,7 @@ export function WeeklyCalendar({ date, shifts, hospitals, types, colors, dayMark
   return (
     <div
       ref={container}
-      className="weekly-calendar mt-4 min-w-0 rounded-xl border bg-surface p-3 sm:p-4"
+      className="weekly-calendar mt-4 flex h-[max(560px,calc(100dvh-248px))] min-w-0 flex-col rounded-xl border bg-surface p-3 sm:p-4"
       onMouseMove={(event) => setHoveredDay(dayAtPoint(event.target, event.clientX, event.clientY))}
       onMouseLeave={() => setHoveredDay(null)}
       onContextMenu={(event) => {
@@ -128,6 +128,7 @@ export function WeeklyCalendar({ date, shifts, hospitals, types, colors, dayMark
         onToggleMark(day, dayMarks[day] ?? null);
       }}
     >
+      <div className="min-h-0 flex-1">
       <FullCalendar
         ref={calendar}
         plugins={[timeGridPlugin, interactionPlugin]}
@@ -139,7 +140,8 @@ export function WeeklyCalendar({ date, shifts, hospitals, types, colors, dayMark
         nowIndicator
         headerToolbar={false}
         firstDay={0}
-        height="auto"
+        height="100%"
+        expandRows
         allDaySlot={false}
         slotDuration="00:30:00"
         snapDuration={`00:${SNAP_MINUTES}:00`}
@@ -188,6 +190,7 @@ export function WeeklyCalendar({ date, shifts, hospitals, types, colors, dayMark
           });
         }}
       />
+      </div>
       <div className="mt-2 flex h-6 items-center justify-end">
         {status && (
           <span role="status" aria-live="polite" className={`flex items-center gap-2 text-xs text-muted-foreground ${error ? "text-destructive" : ""}`}>

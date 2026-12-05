@@ -606,6 +606,11 @@ function MonthNav({ date, setDate, minDate }: { date: Date; setDate: (d: Date) =
     </div>
   );
 }
+const monthRows: Record<number, string> = {
+  4: "md:grid-rows-[auto_repeat(4,minmax(0,1fr))]",
+  5: "md:grid-rows-[auto_repeat(5,minmax(0,1fr))]",
+  6: "md:grid-rows-[auto_repeat(6,minmax(0,1fr))]",
+};
 function Calendar({
   month,
   shifts,
@@ -627,8 +632,8 @@ function Calendar({
   const blanks = getDay(days[0] ?? month);
   const today = format(new Date(), "yyyy-MM-dd");
   return (
-    <div className="mt-4 rounded-xl border bg-surface p-3 sm:p-4">
-      <div className="grid grid-cols-7 items-stretch">
+    <div className="mt-4 flex flex-col rounded-xl border bg-surface p-3 sm:p-4 md:h-[max(560px,calc(100dvh-248px))]">
+      <div className={`grid flex-1 grid-cols-7 items-stretch ${monthRows[Math.ceil((blanks + days.length) / 7)] ?? ""}`}>
         {["DOM", "SEG", "TER", "QUA", "QUI", "SEX", "SÁB"].map((d) => (
           <span key={d} className="py-2 text-center text-[11px] font-medium text-muted-foreground">
             {d}

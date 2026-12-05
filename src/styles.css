@@ -41,10 +41,9 @@
 .weekly-calendar .fc-scrollgrid-section-header .fc-timegrid-axis {border-left: 0;}
 .weekly-calendar .fc-col-header-cell:last-child {border-right-color: transparent;}
 .weekly-calendar .fc-col-header-cell.fc-day-today {color: var(--primary);}
-.weekly-calendar .fc-timegrid-slot {height: 12px; line-height: 8px;}
-@media (max-height: 1000px) { .weekly-calendar .fc-timegrid-slot {height: 8px;} }
-.weekly-calendar .fc-timegrid-slot-label {font-family: var(--font-mono); font-size: 11px; line-height: 12px; color: var(--muted-foreground);}
-.weekly-calendar .fc-timegrid-slot-label-cushion {padding: 0 4px; line-height: 12px;}
+.weekly-calendar .fc-timegrid-slot {height: 8px; line-height: 8px;}
+.weekly-calendar .fc-timegrid-slot-label {font-family: var(--font-mono); font-size: 11px; line-height: 8px; color: var(--muted-foreground);}
+.weekly-calendar .fc-timegrid-slot-label-cushion {padding: 0 4px; line-height: 8px;}
 .weekly-calendar .fc-timegrid-axis-cushion {font-size: 11px; color: var(--muted-foreground);}
 .weekly-calendar .fc-timegrid-event {border-radius: 4px; box-shadow: none; border: 0;}
 .weekly-calendar .weekly-shift {color: var(--foreground); cursor: grab; transition: opacity 100ms ease;}
