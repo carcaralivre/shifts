@@ -1,9 +1,16 @@
-import { addDays, format, parseISO } from "date-fns";
+import { addDays, differenceInCalendarWeeks, format, parseISO, startOfWeek, startOfYear } from "date-fns";
 import { resolveTimes, endsNextDay } from "./shift-time";
 import type { Shift, ShiftType } from "./medical-data";
 
 export const SNAP_MINUTES = 30;
 export type ScheduleChange = { shift_date: string; start_time: string; end_time: string };
+
+// Number of the Sunday-to-Saturday week inside its own year, so the agenda
+// label matches the grid it shows (weeks start on Sunday here).
+export function weekOfYear(weekStart: Date): number {
+  const firstWeekStart = startOfWeek(startOfYear(weekStart), { weekStartsOn: 0 });
+  return differenceInCalendarWeeks(weekStart, firstWeekStart, { weekStartsOn: 0 }) + 1;
+}
 
 export function shiftEventDates(shift: Shift, type: ShiftType | undefined) {
   const range = resolveTimes(shift, type?.hours, type?.start_time);

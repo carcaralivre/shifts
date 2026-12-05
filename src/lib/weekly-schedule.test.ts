@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { scheduleChange, shiftEventDates, SNAP_MINUTES } from "./weekly-schedule";
+import { scheduleChange, shiftEventDates, weekOfYear, SNAP_MINUTES } from "./weekly-schedule";
 import type { Shift, ShiftType } from "./medical-data";
 
 const shift: Shift = { id: "test", hospital_id: "hospital", shift_type_id: "type", shift_date: "2026-12-04", start_time: null, end_time: null, shift_period: "night", base_amount: 10000, variable_amount: 250, notes: null, is_pending: false, created_at: "2026-12-01" };
@@ -34,5 +34,10 @@ describe("weekly schedule", () => {
   });
   it("não permite duração acima de um dia que o horário próprio não pode representar", () => {
     expect(() => scheduleChange(new Date("2026-12-04T19:00:00Z"), new Date("2026-12-06T07:00:00Z"), false)).toThrow();
+  });
+  it("numer a semana dom–sáb dentro do ano", () => {
+    expect(weekOfYear(new Date("2026-11-29T00:00:00Z"))).toBe(49);
+    expect(weekOfYear(new Date("2026-01-04T00:00:00Z"))).toBe(2);
+    expect(weekOfYear(new Date("2026-12-27T00:00:00Z"))).toBe(53);
   });
 });
