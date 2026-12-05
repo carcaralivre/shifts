@@ -769,16 +769,17 @@ function Calendar({
   const fill = useFillHeight<HTMLDivElement>(24);
   useCalendarMid(fill);
   const today = format(new Date(), "yyyy-MM-dd");
-  const [misfits, setMisfits] = useState<Record<string, boolean>>({});
-  const reportFit = useCallback((id: string, fits: boolean | null) => {
-    setMisfits((prev) => {
+  const [levels, setLevels] = useState<Record<string, number>>({});
+  const reportFit = useCallback((id: string, level: number | null) => {
+    setLevels((prev) => {
+      if ((prev[id] ?? null) === level) return prev;
       const next = { ...prev };
-      if (fits === null || fits) delete next[id];
-      else next[id] = true;
-      return Object.keys(next).length === Object.keys(prev).length && Object.keys(next).every((k) => prev[k]) ? prev : next;
+      if (level === null) delete next[id];
+      else next[id] = level;
+      return next;
     });
   }, []);
-  const allFit = Object.keys(misfits).length === 0;
+  const labelLevel = Math.max(0, ...Object.values(levels));
   return (
     <div ref={fill} className="mt-4 flex flex-col rounded-xl border bg-surface p-3 sm:p-4">
       <div className={`grid min-h-0 flex-1 grid-cols-7 items-stretch ${monthRows[Math.ceil((blanks + days.length) / 7)] ?? ""}`}>
@@ -835,7 +836,7 @@ function Calendar({
                       }}
                       className={`w-full cursor-pointer rounded text-foreground transition-opacity duration-100 hover:opacity-75 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-current ${s.is_pending ? "bg-destructive text-destructive-foreground" : colors[h?.color ?? "emerald"]}`}
                     >
-                      <MonthShiftLabel allFit={allFit} onFit={reportFit} name={h?.name ?? "Hospital"} amount={<Amount hidden={hideAmounts} blur="blur-[3px]">{brlCompact(total)}</Amount>} />
+                      <MonthShiftLabel level={labelLevel} onFit={reportFit} name={h?.name ?? "Hospital"} emoji={period} amount={<Amount hidden={hideAmounts} blur="blur-[3px]">{brlCompact(total)}</Amount>} />
                     </button>
                   );
                 })}
@@ -2299,18 +2300,22 @@ function GoalLine({
   );
 }
 
-function MonthShiftLabel({ name, amount, allFit, onFit }: { name: string; amount: ReactNode; allFit: boolean; onFit: (id: string, fits: boolean | null) => void }) {
+/** Shrink order shared by every label: 0 name+emoji+amount, 1 name+amount, 2 centered name+emoji, 3 centered name. */
+function MonthShiftLabel({ name, emoji, amount, level, onFit }: { name: string; emoji: string; amount: ReactNode; level: number; onFit: (id: string, level: number | null) => void }) {
   const boxRef = useRef<HTMLSpanElement>(null);
-  const probeRef = useRef<HTMLSpanElement>(null);
+  const fullRef = useRef<HTMLSpanElement>(null);
+  const plainRef = useRef<HTMLSpanElement>(null);
+  const shortRef = useRef<HTMLSpanElement>(null);
   const id = useId();
-  const [wide, setWide] = useState(false);
   useLayoutEffect(() => {
     const box = boxRef.current;
-    const probe = probeRef.current;
-    if (!box || !probe) return;
+    if (!box || !fullRef.current || !plainRef.current || !shortRef.current) return;
     const check = () => {
-      setWide(window.matchMedia("(min-width: 640px)").matches);
-      onFit(id, probe.scrollWidth <= box.clientWidth);
+      const w = box.clientWidth;
+      const wide = window.matchMedia("(min-width: 640px)").matches;
+      const fits = (el: HTMLSpanElement | null) => !!el && el.scrollWidth <= w;
+      const own = wide && fits(fullRef.current) ? 0 : wide && fits(plainRef.current) ? 1 : !emoji || fits(shortRef.current) ? 2 : 3;
+      onFit(id, own);
     };
     check();
     const observer = new ResizeObserver(check);
@@ -2321,21 +2326,26 @@ function MonthShiftLabel({ name, amount, allFit, onFit }: { name: string; amount
       window.removeEventListener("resize", check);
       onFit(id, null);
     };
-  }, [name, id, onFit]);
-  const fits = wide && allFit;
+  }, [name, emoji, id, onFit]);
+  const probe = "pointer-events-none invisible absolute left-0 top-0 flex gap-1 whitespace-nowrap px-1 font-medium leading-3";
   return (
     <span ref={boxRef} className="relative flex min-w-0 items-center justify-center gap-1 px-1 py-1">
-      <span ref={probeRef} aria-hidden="true" className="pointer-events-none invisible absolute left-0 top-0 flex gap-1 whitespace-nowrap px-1 text-[10px] font-medium leading-3">
+      <span ref={fullRef} aria-hidden="true" className={`${probe} text-[10px]`}>
+        <span>{name}{emoji && ` ${emoji}`}</span>
+        <span className="font-mono text-[9px]">{amount}</span>
+      </span>
+      <span ref={plainRef} aria-hidden="true" className={`${probe} text-[10px]`}>
         <span>{name}</span>
         <span className="font-mono text-[9px]">{amount}</span>
       </span>
-      {fits ? (
+      <span ref={shortRef} aria-hidden="true" className={`${probe} text-[9px]`}>{name}{emoji && ` ${emoji}`}</span>
+      {level <= 1 ? (
         <>
-          <span className="min-w-0 flex-1 whitespace-nowrap text-left text-[10px] font-medium leading-3">{name}</span>
+          <span className="min-w-0 flex-1 whitespace-nowrap text-left text-[10px] font-medium leading-3">{name}{level === 0 && emoji && ` ${emoji}`}</span>
           <span className="shrink-0 font-mono text-[9px] leading-3">{amount}</span>
         </>
       ) : (
-        <span className="min-w-0 text-center text-[9px] font-medium leading-3 [overflow-wrap:anywhere]">{name}</span>
+        <span className="min-w-0 text-center text-[9px] font-medium leading-3 [overflow-wrap:anywhere]">{name}{level === 2 && emoji && ` ${emoji}`}</span>
       )}
     </span>
   );
