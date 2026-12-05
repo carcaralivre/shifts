@@ -370,7 +370,17 @@ function Dashboard() {
                 >
                   {mobilePanel === "agenda" ? <Banknote strokeWidth={1.5} /> : <CalendarDays strokeWidth={1.5} />}
                 </Button>
-                {newShiftButton}
+                {mobilePanel === "agenda" ? newShiftButton : (
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    className="size-11"
+                    aria-label={finMode === "pay" ? "Ver geração do mês" : "Ver recebimentos do mês"}
+                    onClick={() => setFinMode((current) => current === "pay" ? "gen" : "pay")}
+                  >
+                    <ArrowLeftRight strokeWidth={1.5} />
+                  </Button>
+                )}
               </div>
             </div>
             <div className={`grid gap-6 ${financialOpen ? "lg:grid-cols-[1.35fr_0.85fr]" : "grid-cols-1"}`}>
@@ -511,7 +521,7 @@ function Dashboard() {
                   title="Recolher painel financeiro"
                   onClick={toggleFinancialOpen}
                 ><ChevronRight strokeWidth={1.5} /></Button>
-                <div className="mb-5">
+                <div className="mb-5 hidden md:block">
                   <div className="flex items-center justify-end gap-3 md:justify-between">
                     <h2 className="hidden font-display text-2xl font-semibold md:block">
                       {finMode === "pay" ? "Recebimentos" : "Geração"}
