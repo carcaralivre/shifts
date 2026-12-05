@@ -66,8 +66,8 @@
 .weekly-calendar .fc-event:focus-visible {outline: 2px solid var(--foreground); outline-offset: 2px;}
 .weekly-calendar .fc-event-resizer {display: block; background: transparent;}
 .weekly-calendar .fc-event-resizer-end {height: 12px; bottom: 0; left: 0; right: 0; cursor: ns-resize;}
-.weekly-calendar .fc-event-resizer-start {height: 12px; top: 0; left: 0; right: 0;}
-.weekly-calendar .fc-event:hover .fc-event-resizer-end::after {content:""; display:block; height:2px; margin:5px auto 0; width:24px; border-radius:9999px; background: currentColor; opacity:.6;}
+.weekly-calendar .fc-event-resizer-start {height: 12px; top: 0; left: 0; right: 0; cursor: ns-resize;}
+.weekly-calendar .fc-event:hover .fc-event-resizer-end::after, .weekly-calendar .fc-event:hover .fc-event-resizer-start::after {content:""; display:block; height:2px; margin:5px auto 0; width:24px; border-radius:9999px; background: currentColor; opacity:.6;}
 .weekly-calendar .fc-event-mirror {opacity: .8; cursor: grabbing;}
 .weekly-calendar .fc-scrollgrid {overflow: hidden;}
 .weekly-calendar .fc-timegrid-col.weekly-day-hover, .weekly-calendar .fc-col-header-cell.weekly-day-hover {background: var(--surface-raised);}

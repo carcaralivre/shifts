@@ -157,7 +157,7 @@ export function WeeklyCalendar({ date, shifts, hospitals, types, colors, dayMark
         scrollTime="00:00:00"
         scrollTimeReset={false}
         editable={!saving}
-        eventResizableFromStart={false}
+        eventResizableFromStart
         allDayMaintainDuration
         eventDragMinDistance={4}
         slotEventOverlap={false}
