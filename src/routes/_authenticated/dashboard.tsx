@@ -1191,7 +1191,7 @@ function ShiftDialog({
         if (!saving) onOpenChange(next);
       }}
     >
-      <DialogContent className="max-h-[calc(100vh-2rem)] overflow-y-auto">
+      <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{shift ? "Editar plantão" : "Novo plantão"}</DialogTitle>
           <DialogDescription>Informe a escala e os valores deste plantão.</DialogDescription>
