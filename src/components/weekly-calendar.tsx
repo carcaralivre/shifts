@@ -119,7 +119,7 @@ export function WeeklyCalendar({ date, shifts, hospitals, types, colors, dayMark
   return (
     <div
       ref={container}
-      className="weekly-calendar mt-4 flex min-w-0 flex-col rounded-xl border bg-surface p-3 sm:p-4"
+      className="weekly-calendar relative mt-4 flex min-w-0 flex-col rounded-xl border bg-surface p-3 sm:p-4"
       onMouseMove={(event) => setHoveredDay(dayAtPoint(event.target, event.clientX, event.clientY))}
       onMouseLeave={() => setHoveredDay(null)}
       onContextMenu={(event) => {
@@ -192,7 +192,7 @@ export function WeeklyCalendar({ date, shifts, hospitals, types, colors, dayMark
         }}
       />
       </div>
-      <div className="mt-2 flex h-6 items-center justify-end">
+      <div className="pointer-events-none absolute bottom-0 right-4 flex h-4 items-center justify-end">
         {status && (
           <span role="status" aria-live="polite" className={`flex items-center gap-2 text-xs text-muted-foreground ${error ? "text-destructive" : ""}`}>
             {saving ? <Loader2 className="size-4 animate-spin" strokeWidth={1.5} /> : !error ? <Check className="size-4" strokeWidth={1.5} /> : null}
