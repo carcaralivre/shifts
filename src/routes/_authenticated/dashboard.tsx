@@ -408,7 +408,7 @@ function Dashboard() {
                 </Button>
               </div>
             </div>
-            <div className={`grid gap-6 ${financialOpen ? "lg:grid-cols-[1.35fr_0.85fr]" : "grid-cols-1"}`}>
+            <div className={`grid gap-6 ${financialOpen ? "md:grid-cols-[1.35fr_0.85fr]" : "grid-cols-1"}`}>
               <section className={`min-w-0 ${mobilePanel === "financial" ? "hidden md:block" : ""}`}>
                 <div className="mb-5 hidden items-center justify-between gap-3 md:flex md:flex-wrap">
                   <div className="min-w-0">
@@ -419,12 +419,12 @@ function Dashboard() {
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   <Button variant="outline" className="h-11" onClick={() => { setWeekDate(new Date()); setScheduleMonth(startOfMonth(new Date())); }}>Hoje</Button>
-                  <div className="min-w-0 flex-1">
+                  <div className={scheduleView === "week" ? "min-w-[min(100%,400px)] flex-1" : "min-w-0 flex-1"}>
                     {scheduleView === "month" ? <MonthNav date={scheduleMonth} setDate={setScheduleMonth} /> : (
                       <div className="flex h-11 items-center justify-between rounded-lg border bg-surface px-2">
-                        <Button variant="ghost" size="icon" aria-label="Semana anterior" onClick={() => setWeekDate(addDays(weekDate, -7))}><ChevronLeft strokeWidth={1.5} /></Button>
-                        <span className="font-display text-base font-semibold">Semana {weekOfYear(weekStart)} - {format(weekStart, "dd/MM")} a {format(addDays(weekStart, 6), "dd/MM/yyyy")}</span>
-                        <Button variant="ghost" size="icon" aria-label="Próxima semana" onClick={() => setWeekDate(addDays(weekDate, 7))}><ChevronRight strokeWidth={1.5} /></Button>
+                        <Button variant="ghost" size="icon" className="shrink-0" aria-label="Semana anterior" onClick={() => setWeekDate(addDays(weekDate, -7))}><ChevronLeft strokeWidth={1.5} /></Button>
+                        <span className="min-w-0 text-center font-display text-base font-semibold">Semana {weekOfYear(weekStart)} - {format(weekStart, "dd/MM")} a {format(addDays(weekStart, 6), "dd/MM/yyyy")}</span>
+                        <Button variant="ghost" size="icon" className="shrink-0" aria-label="Próxima semana" onClick={() => setWeekDate(addDays(weekDate, 7))}><ChevronRight strokeWidth={1.5} /></Button>
                       </div>
                     )}
                   </div>
@@ -461,10 +461,6 @@ function Dashboard() {
                     <Button variant={scheduleView === "month" ? "secondary" : "ghost"} size="sm" aria-pressed={scheduleView === "month"} onClick={() => changeScheduleView("month")}>Mês</Button>
                     <Button variant={scheduleView === "week" ? "secondary" : "ghost"} size="sm" aria-pressed={scheduleView === "week"} onClick={() => changeScheduleView("week")}>Semana</Button>
                   </div>
-                  <Button variant="outline" className="hidden h-11 md:inline-flex lg:hidden" aria-label={financialOpen ? "Recolher painel financeiro" : "Mostrar painel financeiro"} aria-expanded={financialOpen} onClick={toggleFinancialOpen}>
-                    {financialOpen ? <ChevronRight strokeWidth={1.5} /> : <ChevronLeft strokeWidth={1.5} />}
-                    <span>{finMode === "pay" ? "Recebimentos" : "Geração"}</span>
-                  </Button>
                 </div>
                 {scheduleView === "week" ? (
                   <ClientOnly fallback={<CalendarLoading />}>
@@ -506,17 +502,17 @@ function Dashboard() {
               {!financialOpen && <Button
                 variant="ghost"
                 size="icon"
-                className="fixed right-0 top-[calc(50vh-16px)] z-30 hidden h-8 w-6 rounded-l-full rounded-r-none bg-surface text-muted-foreground lg:inline-flex"
+                className="fixed right-0 top-[calc(50vh-16px)] z-30 hidden h-8 w-6 rounded-l-full rounded-r-none bg-surface text-muted-foreground md:inline-flex"
                 aria-label="Mostrar painel financeiro"
                 aria-expanded={false}
                 title="Mostrar painel financeiro"
                 onClick={toggleFinancialOpen}
               ><ChevronLeft strokeWidth={1.5} /></Button>}
-              <aside className={`relative min-w-0 md:border-t md:pt-6 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0 ${mobilePanel === "agenda" ? "hidden" : "block"} ${financialOpen ? "md:block" : "md:hidden"}`} aria-label="Painel financeiro">
+              <aside className={`relative min-w-0 md:border-l md:pl-6 ${mobilePanel === "agenda" ? "hidden" : "block"} ${financialOpen ? "md:block" : "md:hidden"}`} aria-label="Painel financeiro">
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="sticky top-[calc(50vh-16px)] z-10 -ml-9 -mb-8 hidden h-8 w-6 rounded-full bg-background text-muted-foreground lg:inline-flex"
+                  className="sticky top-[calc(50vh-16px)] z-10 -ml-9 -mb-8 hidden h-8 w-6 rounded-full bg-background text-muted-foreground md:inline-flex"
                   aria-label="Recolher painel financeiro"
                   aria-expanded={true}
                   title="Recolher painel financeiro"
@@ -547,7 +543,7 @@ function Dashboard() {
                 <MonthNav date={paymentMonth} setDate={setPaymentMonth} minDate={new Date(2026, 8, 1)} />
                 <div className="mt-4 rounded-xl bg-sidebar p-5 text-sidebar-foreground">
                   <p className="text-sm text-sidebar-muted">{finMode === "pay" ? "Total previsto" : "Total gerado"}</p>
-                  <div className="mt-2 flex items-center justify-between gap-2">
+                  <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
                     <p className="font-mono text-3xl font-semibold"><Amount hidden={amountsHidden}>{brl(total)}</Amount></p>
                     <Button
                       variant="ghost"

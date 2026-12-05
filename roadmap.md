@@ -29,3 +29,7 @@
 # Valores protegidos
 - [x] Recebimentos abrem com os valores borrados, botão de olho revela e a escolha fica salva por usuário.
 - [x] Conferir borrão, revelação, escolha após recarregar e visual no celular e no computador.
+
+# Tablet igual ao computador
+- [x] Usar agenda e financeiro lado a lado e os mesmos controles de recolhimento no tablet.
+- [x] Conferir mês, semana e recolhimento em tablet, computador e celular com conta temporária; registros de teste removidos.
