@@ -1360,23 +1360,31 @@ function ShiftDialog({
             <Label>
               Horário
             </Label>
-            <div className="grid grid-cols-2 gap-3">
-              <Input
-                aria-label="Início"
-                required
-                type="time"
-                value={shownTimes?.start ?? ""}
-                onChange={(e) => changeTime("start", e.target.value)}
-                disabled={saving}
-              />
-              <Input
-                aria-label="Fim"
-                required
-                type="time"
-                value={shownTimes?.end ?? ""}
-                onChange={(e) => changeTime("end", e.target.value)}
-                disabled={saving}
-              />
+            <div className="grid min-w-0 grid-cols-1 gap-3 md:grid-cols-2">
+              <div className="min-w-0 space-y-2">
+                <Label htmlFor="shift-start-time">Início</Label>
+                <Input
+                  id="shift-start-time"
+                  className="min-h-11 min-w-0 max-w-full md:min-h-9"
+                  required
+                  type="time"
+                  value={shownTimes?.start ?? ""}
+                  onChange={(e) => changeTime("start", e.target.value)}
+                  disabled={saving}
+                />
+              </div>
+              <div className="min-w-0 space-y-2">
+                <Label htmlFor="shift-end-time">Fim</Label>
+                <Input
+                  id="shift-end-time"
+                  className="min-h-11 min-w-0 max-w-full md:min-h-9"
+                  required
+                  type="time"
+                  value={shownTimes?.end ?? ""}
+                  onChange={(e) => changeTime("end", e.target.value)}
+                  disabled={saving}
+                />
+              </div>
             </div>
             <p className="text-xs text-muted-foreground">
               {customTimes
