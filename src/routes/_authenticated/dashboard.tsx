@@ -521,7 +521,7 @@ function Dashboard() {
               {portalReady && !financialOpen && createPortal(<Button
                 variant="ghost"
                 size="icon"
-                className="fixed right-0 top-[calc(var(--calendar-mid,50vh)_-_16px)] z-30 hidden h-8 w-6 rounded-l-full rounded-r-none bg-surface text-muted-foreground md:inline-flex"
+                className="fixed right-0 top-[calc(var(--calendar-mid,50vh)_-_16px)] z-30 hidden h-8 w-6 text-muted-foreground hover:bg-transparent hover:text-foreground md:inline-flex"
                 aria-label="Mostrar painel financeiro"
                 aria-expanded={false}
                 title="Mostrar painel financeiro"
