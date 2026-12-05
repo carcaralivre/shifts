@@ -418,15 +418,15 @@ function Dashboard() {
                   <div className="flex shrink-0 items-center gap-2">
                     {!financialOpen && (
                       <Button
-                        variant="ghost"
-                        size="icon"
-                        className="size-11 shrink-0 text-muted-foreground hover:bg-transparent hover:text-foreground md:size-9"
+                        variant="outline"
+                        className="h-11 shrink-0 gap-2 md:h-9"
                         aria-label={amountsHidden ? "Mostrar valores" : "Ocultar valores"}
                         aria-pressed={!amountsHidden}
                         title={amountsHidden ? "Mostrar valores" : "Ocultar valores"}
                         onClick={toggleAmountsVisibility}
                       >
                         {amountsHidden ? <EyeOff strokeWidth={1.5} /> : <Eye strokeWidth={1.5} />}
+                        <span className="hidden md:inline">{amountsHidden ? "Mostrar valores" : "Ocultar valores"}</span>
                       </Button>
                     )}
                     {newShiftButton}
