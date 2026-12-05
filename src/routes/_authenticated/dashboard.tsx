@@ -567,10 +567,10 @@ function Dashboard() {
                         size="sm"
                         className="min-h-11 sm:min-h-9"
                         aria-label={finMode === "pay" ? "Ver geração do mês" : "Ver recebimentos do mês"}
+                        title={finMode === "pay" ? "Ver geração do mês" : "Ver recebimentos do mês"}
                         onClick={() => setFinMode((m) => (m === "pay" ? "gen" : "pay"))}
                       >
                         <ArrowLeftRight strokeWidth={1.5} />
-                        {finMode === "pay" ? "Geração" : "Recebimentos"}
                       </Button>
                     </div>
                   </div>
