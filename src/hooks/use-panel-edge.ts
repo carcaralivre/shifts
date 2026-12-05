@@ -8,7 +8,7 @@ export function usePanelEdge<T extends HTMLElement>(ref: RefObject<T | null>) {
     const apply = () => {
       const { left } = el.getBoundingClientRect();
       // A hidden panel reports 0; keep the last known boundary instead of jumping to the viewport edge.
-      if (left > 0) el.style.setProperty("--panel-edge", `${Math.round(left)}px`);
+      if (left > 0) document.documentElement.style.setProperty("--panel-edge", `${Math.round(left)}px`);
     };
     apply();
     const observer = new ResizeObserver(apply);

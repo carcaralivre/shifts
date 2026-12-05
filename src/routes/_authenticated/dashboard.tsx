@@ -4,6 +4,7 @@ import { resolveTimes, endsNextDay, addHours, timeRangeLabel, type TimeRange } f
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useFinancialPreference } from "@/hooks/use-financial-preference";
 import { usePanelEdge } from "@/hooks/use-panel-edge";
+import { createPortal } from "react-dom";
 import { useAmountVisibility } from "@/hooks/use-amount-visibility";
 import { weekOfYear, type ScheduleChange } from "@/lib/weekly-schedule";
 import { compareShiftStart } from "@/lib/monthly-schedule";
@@ -206,6 +207,8 @@ function Dashboard() {
   const { financialOpen, toggleFinancialOpen } = useFinancialPreference();
   const panelRef = useRef<HTMLElement>(null);
   usePanelEdge(panelRef);
+  const [portalReady, setPortalReady] = useState(false);
+  useEffect(() => setPortalReady(true), []);
   const { amountsHidden, toggleAmountsVisibility } = useAmountVisibility();
   const isMobile = useIsMobile();
   const weekStart = startOfWeek(weekDate, { weekStartsOn: 0 });
@@ -527,7 +530,7 @@ function Dashboard() {
                 onClick={toggleFinancialOpen}
               ><ChevronLeft strokeWidth={1.5} /></Button>}
               <aside ref={panelRef} className={`relative min-w-0 md:border-l md:pl-6 ${mobilePanel === "agenda" ? "hidden" : "block"} ${financialOpen ? "md:block" : "md:hidden"}`} aria-label="Painel financeiro">
-                <Button
+                {portalReady && financialOpen && createPortal(<Button
                   variant="ghost"
                   size="icon"
                   className="fixed top-[calc(50vh-16px)] left-[calc(var(--panel-edge)_-_12px)] z-10 hidden h-8 w-6 rounded-full bg-background text-muted-foreground md:inline-flex"
@@ -535,7 +538,7 @@ function Dashboard() {
                   aria-expanded={true}
                   title="Recolher painel financeiro"
                   onClick={toggleFinancialOpen}
-                ><ChevronRight strokeWidth={1.5} /></Button>
+                ><ChevronRight strokeWidth={1.5} /></Button>, document.body)}
                 <div className="mb-5 hidden min-h-14 items-center justify-between gap-3 md:flex">
                   <div className="min-w-0">
                     <h2 className="hidden font-display text-2xl font-semibold md:block">
