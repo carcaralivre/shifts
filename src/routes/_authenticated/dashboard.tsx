@@ -206,6 +206,12 @@ function Dashboard() {
   const [mobilePanel, setMobilePanel] = useState<"agenda" | "financial">("agenda");
   const { financialOpen, toggleFinancialOpen } = useFinancialPreference();
   const [portalReady, setPortalReady] = useState(false);
+  const [edgeGlow, setEdgeGlow] = useState(false);
+  useEffect(() => {
+    if (!edgeGlow) return;
+    const t = window.setTimeout(() => setEdgeGlow(false), 600);
+    return () => window.clearTimeout(t);
+  }, [edgeGlow]);
   useEffect(() => setPortalReady(true), []);
   const { amountsHidden, toggleAmountsVisibility } = useAmountVisibility();
   const isMobile = useIsMobile();
@@ -520,21 +526,24 @@ function Dashboard() {
               </section>
               {portalReady && !financialOpen && createPortal(<button
                 type="button"
-                className="group fixed bottom-0 right-0 top-16 z-10 hidden w-6 cursor-pointer md:block"
+                className="group fixed bottom-0 right-0 top-16 z-10 hidden w-11 cursor-pointer touch-manipulation md:block"
                 aria-label="Mostrar painel financeiro"
                 aria-expanded={false}
                 title="Mostrar painel financeiro"
                 onClick={toggleFinancialOpen}
-              ><span className="block h-full w-full bg-linear-to-l from-primary/30 via-primary/10 to-transparent opacity-0 transition-opacity duration-100 ease-out group-hover:opacity-100" /></button>, document.body)}
+              ><span className={`block h-full w-full bg-linear-to-l from-primary/30 via-primary/10 to-transparent ${edgeGlow ? "opacity-100" : "opacity-0"} transition-opacity duration-300 ease-out group-hover:opacity-100 group-active:opacity-100`} /></button>, document.body)}
               <aside className={`relative min-w-0 md:pl-6 ${mobilePanel === "agenda" ? "hidden" : "block"} ${financialOpen ? "md:block" : "md:hidden"}`} aria-label="Painel financeiro">
                 <button
                   type="button"
-                  onClick={toggleFinancialOpen}
+                  onClick={() => {
+                    setEdgeGlow(true);
+                    toggleFinancialOpen();
+                  }}
                   aria-label="Recolher painel financeiro"
                   title="Recolher painel financeiro"
-                  className="group absolute inset-y-0 -left-3 z-10 hidden w-6 cursor-pointer md:block"
+                  className="group absolute inset-y-0 -left-5.5 z-10 hidden w-11 cursor-pointer touch-manipulation md:block"
                 >
-                  <span className="mx-auto block h-full w-px bg-border transition-colors duration-100 ease-out group-hover:bg-primary" />
+                  <span className="mx-auto block h-full w-px bg-border transition-colors duration-100 ease-out group-hover:bg-primary group-active:bg-primary" />
                 </button>
                 <div className="mb-5 hidden min-h-14 items-center justify-between gap-3 md:flex">
                   <div className="min-w-0">
