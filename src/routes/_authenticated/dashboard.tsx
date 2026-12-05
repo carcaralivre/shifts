@@ -24,6 +24,7 @@ import { ptBR } from "date-fns/locale";
 import { lazy, Suspense, useEffect, useState, type FormEvent, type ReactNode } from "react";
 import {
   ArrowLeftRight,
+  Banknote,
   CalendarDays,
   Check,
   ChevronDown,
@@ -189,6 +190,7 @@ function Dashboard() {
   const [scheduleMonth, setScheduleMonth] = useState(startOfMonth(new Date()));
   const [weekDate, setWeekDate] = useState(new Date());
   const [scheduleView, setScheduleView] = useState<"month" | "week">("month");
+  const [mobilePanel, setMobilePanel] = useState<"agenda" | "financial">("agenda");
   const { financialOpen, toggleFinancialOpen } = useFinancialPreference(scheduleView);
   const isMobile = useIsMobile();
   const weekStart = startOfWeek(weekDate, { weekStartsOn: 0 });
@@ -299,6 +301,22 @@ function Dashboard() {
       setFeedStatus("error");
     }
   }
+  const newShiftButton = (
+    <Button
+      aria-label="Novo plantão"
+      className="size-11 shrink-0 p-0 md:h-9 md:w-auto md:px-4 md:py-2"
+      onClick={() => {
+        setEditingShift(null);
+        setNewShiftDate(null);
+        setNewShiftTime(null);
+        setShiftOpen(true);
+      }}
+      disabled={!hospitals.length || !shiftTypes.length}
+    >
+      <Plus strokeWidth={1.5} />
+      <span className="hidden md:inline">Novo plantão</span>
+    </Button>
+  );
   return (
     <div className="min-h-screen bg-background text-foreground">
       <header className="sticky top-0 z-20 flex min-h-16 items-center justify-between gap-3 border-b border-sidebar-border bg-sidebar px-3 py-2 text-sidebar-foreground sm:px-6">
@@ -332,27 +350,37 @@ function Dashboard() {
       <div className="mx-auto max-w-[1200px]">
         <main className="min-w-0 p-3 sm:p-6">
           {section === "agenda" ? (
+            <>
+            <div className="mb-5 flex items-center justify-between gap-3 md:hidden">
+              <div className="min-w-0">
+                <h1 className="font-display text-2xl font-semibold">
+                  {mobilePanel === "agenda" ? "Agenda de plantões" : finMode === "pay" ? "Recebimentos" : "Geração"}
+                </h1>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  {mobilePanel === "agenda" ? "Sua escala mensal por hospital." : finMode === "pay" ? "Conforme a regra de cada hospital." : "Quanto você trabalhou no mês."}
+                </p>
+              </div>
+              <div className="flex shrink-0 items-center gap-2">
+                <Button
+                  variant="outline"
+                  size="icon"
+                  className="size-11"
+                  aria-label={mobilePanel === "agenda" ? "Ver recebimentos" : "Voltar para agenda"}
+                  onClick={() => setMobilePanel((current) => current === "agenda" ? "financial" : "agenda")}
+                >
+                  {mobilePanel === "agenda" ? <Banknote strokeWidth={1.5} /> : <CalendarDays strokeWidth={1.5} />}
+                </Button>
+                {newShiftButton}
+              </div>
+            </div>
             <div className={`grid gap-6 ${financialOpen ? "lg:grid-cols-[1.35fr_0.85fr]" : "grid-cols-1"}`}>
-              <section className="min-w-0">
-                <div className="mb-5 flex items-center justify-between gap-3 sm:flex-wrap">
+              <section className={`min-w-0 ${mobilePanel === "financial" ? "hidden md:block" : ""}`}>
+                <div className="mb-5 hidden items-center justify-between gap-3 md:flex md:flex-wrap">
                   <div className="min-w-0">
                     <h1 className="font-display text-2xl font-semibold">Agenda de plantões</h1>
                     <p className="mt-1 text-sm text-muted-foreground">Sua escala {scheduleView === "week" ? "semanal" : "mensal"} por hospital.</p>
                   </div>
-                  <Button
-                    aria-label="Novo plantão"
-                    className="size-11 shrink-0 p-0 sm:h-9 sm:w-auto sm:px-4 sm:py-2"
-                    onClick={() => {
-                      setEditingShift(null);
-                      setNewShiftDate(null);
-                      setNewShiftTime(null);
-                      setShiftOpen(true);
-                    }}
-                    disabled={!hospitals.length || !shiftTypes.length}
-                  >
-                    <Plus strokeWidth={1.5} />
-                    <span className="hidden sm:inline">Novo plantão</span>
-                  </Button>
+                  {newShiftButton}
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   <Button variant="outline" className="h-11" onClick={() => { setWeekDate(new Date()); setScheduleMonth(startOfMonth(new Date())); }}>Hoje</Button>
@@ -473,7 +501,7 @@ function Dashboard() {
                 title="Mostrar painel financeiro"
                 onClick={toggleFinancialOpen}
               ><ChevronLeft strokeWidth={1.5} /></Button>}
-              <aside className={`relative min-w-0 border-t pt-6 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0 ${financialOpen ? "" : "md:hidden"}`} aria-label="Painel financeiro">
+              <aside className={`relative min-w-0 md:border-t md:pt-6 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0 ${mobilePanel === "agenda" ? "hidden" : "block"} ${financialOpen ? "md:block" : "md:hidden"}`} aria-label="Painel financeiro">
                 <Button
                   variant="ghost"
                   size="icon"
@@ -484,8 +512,8 @@ function Dashboard() {
                   onClick={toggleFinancialOpen}
                 ><ChevronRight strokeWidth={1.5} /></Button>
                 <div className="mb-5">
-                  <div className="flex items-center justify-between gap-3">
-                    <h2 className="font-display text-2xl font-semibold">
+                  <div className="flex items-center justify-end gap-3 md:justify-between">
+                    <h2 className="hidden font-display text-2xl font-semibold md:block">
                       {finMode === "pay" ? "Recebimentos" : "Geração"}
                     </h2>
                     <Button
@@ -499,7 +527,7 @@ function Dashboard() {
                       {finMode === "pay" ? "Geração" : "Recebimentos"}
                     </Button>
                   </div>
-                  <p className="mt-1 text-sm text-muted-foreground">
+                  <p className="mt-1 hidden text-sm text-muted-foreground md:block">
                     {finMode === "pay" ? "Conforme a regra de cada hospital." : "Quanto você trabalhou no mês."}
                   </p>
                 </div>
@@ -541,6 +569,7 @@ function Dashboard() {
                 </div>
               </aside>
             </div>
+            </>
           ) : (
             <SettingsView
               hospitals={hospitals}

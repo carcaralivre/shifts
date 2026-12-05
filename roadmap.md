@@ -21,3 +21,7 @@
 - [x] Compactar Novo plantão para + e alinhar a navegação do mês.
 - [x] Retirar o recolhimento financeiro do celular e trocar filtros por menu de hospitais.
 - [x] Conferir em 375px e 393px e preservar os controles do computador.
+
+# Alternância no celular
+- [x] Adicionar botão de dinheiro/calendário à esquerda do + e exibir apenas agenda ou recebimentos no celular.
+- [x] Conferir alternância, meses independentes e controles do computador.
