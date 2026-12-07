@@ -6,7 +6,7 @@ import { supabaseForUser } from "../supabase";
 export default defineTool({
   name: "set_day_mark",
   title: "Marcar um dia",
-  description: "Define a marcação cinza ou vermelha de uma data, independente dos plantões; mark=none remove a marcação.",
+  description: "Define a marcação de uma data, independente dos plantões: red marca o dia como urgente, gray marca como atenção; mark=none remove a marcação.",
   inputSchema: {
     date: dateValue,
     mark: z.enum(["gray", "red", "none"]),
