@@ -5,7 +5,7 @@ Quero construir um app para gerenciar meus plantões médicos e o quanto vou rec
 Estrutura de telas:
 1. Tela de Login:
    - Login com usuário e senha (sem perfil de admin global do serviço).
-   - Criar e pré-configurar o primeiro usuário com o login "eduardo" e senha "Ed060795!".
+   - Criar e configurar o primeiro usuário antes de usar o app.
 
 2. Tela Principal em Split View (duas colunas):
    - Lado esquerdo (Calendário & Escala):
