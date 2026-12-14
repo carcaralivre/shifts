@@ -800,8 +800,8 @@ function Calendar({
           if (!ds || required <= cell.clientHeight + 1) return;
           // Side by side on one line: keep the period emoji only when every name+emoji fits the day's width.
           const labels = Array.from(cell.querySelectorAll<HTMLElement>("[data-vertical-probe] [data-short-probe]"));
-          const needed = labels.reduce((sum, el) => sum + ((el.scrollWidth - 8) * 8) / 9, 0) + Math.max(0, labels.length - 1) * 2;
-          next[ds] = needed <= cell.clientWidth - 8 ? 2 : 3;
+          const needed = labels.reduce((sum, el) => sum + ((el.scrollWidth - 8) * 8) / 9, 0) + Math.max(0, labels.length - 1) * 4;
+          next[ds] = needed <= cell.clientWidth - 16 ? 2 : 3;
         });
       }
       setCompactDays((prev) => {
@@ -864,7 +864,7 @@ function Calendar({
               >
                 {format(day, "d")}
               </span>
-              <div className={verticalCompact ? "-mx-1 mt-1 flex gap-0.5" : "mt-1 space-y-1"}>
+              <div className={verticalCompact ? "mt-2 flex gap-1" : "mt-1 space-y-1"}>
                 {dayShifts.map((s) => {
                   const h = hospitals.find((x) => x.id === s.hospital_id);
                   const total = Number(s.base_amount) + Number(s.variable_amount);
