@@ -437,13 +437,13 @@ function Dashboard() {
                     {newShiftButton}
                   </div>
                 </div>
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2 md:flex-nowrap">
                   <Button variant="outline" className="h-11" onClick={() => { setWeekDate(new Date()); setScheduleMonth(startOfMonth(new Date())); }}>Hoje</Button>
-                  <div className={scheduleView === "week" ? "min-w-[min(100%,400px)] flex-1" : "min-w-0 flex-1"}>
+                  <div className="min-w-0 flex-1">
                     {scheduleView === "month" ? <MonthNav date={scheduleMonth} setDate={setScheduleMonth} /> : (
                       <div className="flex h-11 items-center justify-between rounded-lg border bg-surface px-2">
                         <Button variant="ghost" size="icon" className="shrink-0" aria-label="Semana anterior" onClick={() => setWeekDate(addDays(weekDate, -7))}><ChevronLeft strokeWidth={1.5} /></Button>
-                        <span className="min-w-0 text-center font-display text-base font-semibold">Semana {weekOfYear(weekStart)} - {format(weekStart, "dd/MM")} a {format(addDays(weekStart, 6), "dd/MM/yyyy")}</span>
+                        <span className="min-w-0 text-center font-display text-xs font-semibold leading-4 lg:text-sm xl:text-base">Semana {weekOfYear(weekStart)} - {format(weekStart, "dd/MM")} a {format(addDays(weekStart, 6), "dd/MM/yyyy")}</span>
                         <Button variant="ghost" size="icon" className="shrink-0" aria-label="Próxima semana" onClick={() => setWeekDate(addDays(weekDate, 7))}><ChevronRight strokeWidth={1.5} /></Button>
                       </div>
                     )}
@@ -477,7 +477,7 @@ function Dashboard() {
                       </DropdownMenuContent>
                     </DropdownMenu>
                   )}
-                  <div className="hidden h-11 items-center gap-1 rounded-lg border bg-surface p-1 md:flex" role="group" aria-label="Visão da agenda">
+                  <div className="hidden h-11 shrink-0 items-center gap-1 rounded-lg border bg-surface p-1 md:flex" role="group" aria-label="Visão da agenda">
                     <Button variant={scheduleView === "month" ? "secondary" : "ghost"} size="sm" aria-pressed={scheduleView === "month"} onClick={() => changeScheduleView("month")}>Mês</Button>
                     <Button variant={scheduleView === "week" ? "secondary" : "ghost"} size="sm" aria-pressed={scheduleView === "week"} onClick={() => changeScheduleView("week")}>Semana</Button>
                   </div>
