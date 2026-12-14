@@ -1,3 +1,8 @@
+# Consistência dos diálogos
+- [x] Alinhar o ícone nativo das datas no Chromium.
+- [x] Padronizar o botão Excluir e a confirmação no celular.
+- [x] Conferir os diálogos no Chromium desktop/mobile sem excluir dados reais.
+
 # Visão semanal
 - [x] Simplificar produção variável em todos os plantões; conferir desktop/mobile e envio sem alterar dados reais, testes e catálogo dos agentes.
 - [x] Alternância Mês/Semana no computador e painel financeiro recolhível nas duas visões.

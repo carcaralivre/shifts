@@ -674,7 +674,7 @@ function Dashboard() {
         onSaved={refresh}
       />
       <Dialog open={!!deleteTarget} onOpenChange={(o) => !o && setDeleteTarget(null)}>
-        <DialogContent>
+        <DialogContent className="w-[calc(100%-2rem)] rounded-xl p-4 sm:w-full sm:p-6">
           <DialogHeader>
             <DialogTitle>Confirmar exclusão</DialogTitle>
             <DialogDescription>
@@ -701,6 +701,7 @@ function Dashboard() {
                 }
               }}
             >
+              <Trash2 strokeWidth={1.5} />
               Excluir
             </Button>
           </DialogFooter>
@@ -1477,7 +1478,7 @@ function ShiftDialog({
                 variant="destructive"
                 onClick={() => onDelete()}
                 disabled={saving}
-                className="mr-auto"
+                className="w-full sm:mr-auto sm:w-auto"
               >
                 <Trash2 strokeWidth={1.5} />
                 Excluir
