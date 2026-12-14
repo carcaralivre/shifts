@@ -763,7 +763,7 @@ function Calendar({
 }) {
   const days = eachDayOfInterval({ start: startOfMonth(month), end: endOfMonth(month) });
   const blanks = getDay(days[0] ?? month);
-  const fill = useFillHeight<HTMLDivElement>(24, "minHeight");
+  const fill = useFillHeight<HTMLDivElement>(24);
   useCalendarMid(fill);
   const today = format(new Date(), "yyyy-MM-dd");
   const [levels, setLevels] = useState<Record<string, number>>({});
@@ -778,8 +778,8 @@ function Calendar({
   }, []);
   const labelLevel = Math.max(0, ...Object.values(levels));
   return (
-    <div ref={fill} className="mt-4 flex flex-col rounded-xl border bg-surface p-3 sm:p-4">
-      <div className={`grid flex-1 grid-cols-7 items-stretch ${monthRows[Math.ceil((blanks + days.length) / 7)] ?? ""}`}>
+    <div ref={fill} className="mt-4 flex min-h-min flex-col rounded-xl border bg-surface p-3 sm:p-4">
+      <div className={`grid min-h-min flex-1 grid-cols-7 items-stretch ${monthRows[Math.ceil((blanks + days.length) / 7)] ?? ""}`}>
         {["DOM", "SEG", "TER", "QUA", "QUI", "SEX", "SÁB"].map((d) => (
           <span key={d} className="py-2 text-center text-[11px] font-medium text-muted-foreground">
             {d}

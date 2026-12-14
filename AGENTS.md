@@ -20,7 +20,7 @@
 - Measure intrinsic monthly label widths and use one shared shrink level: full name/period/amount, centered name/period, then centered name; mobile skips amounts, so period symbols outlast money without mixed labels.
 - Format month/week amounts with calendarAmount and retain monthly label inner spacing; shorter numbers must not change full finance formatting or remove edge clearance.
 - Share the day-mark query, save callback and cycle between month and week; both views edit the same date markings without affecting shifts.
-- Size calendars with useFillHeight (measured viewport bottom); month uses minHeight and intrinsic day minimums so only insufficient vertical space produces page scroll, while week keeps fixed height without inner scroll.
+- Size calendars with useFillHeight (measured viewport bottom); month uses viewport height with CSS intrinsic minimums on container, grid and days so it shrinks until content would clip, then page-scrolls; week keeps fixed height without inner scroll.
 - Expose shifts to AI agents through the OAuth-protected MCP server in src/lib/mcp, one tool per file, using the caller's token so existing row rules keep each doctor's data private.
 - The login page honours a validated ?next= path so the MCP consent flow returns to /.lovable/oauth/consent after sign-in.
 - Audit the six scheduling/finance tables with immutable database-triggered row images and caller attribution; serialize account writes/restores, replay reverse events under caller RLS in one transaction, and require a fresh preview plus confirmation so published clients are covered without UI changes.
