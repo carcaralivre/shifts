@@ -8,7 +8,7 @@ import { createPortal } from "react-dom";
 import { useAmountVisibility } from "@/hooks/use-amount-visibility";
 import { weekOfYear, type ScheduleChange } from "@/lib/weekly-schedule";
 import { compareShiftStart } from "@/lib/monthly-schedule";
-import { variableAmount } from "@/lib/shift-amount";
+import { calendarAmount, variableAmount } from "@/lib/shift-amount";
 import { nextDayMark } from "@/lib/day-marks";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -138,11 +138,7 @@ const brlWhole = (v: number) =>
   new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 })
     .format(v)
     .replace(/\s/g, "");
-const brlCompact = (v: number) => {
-  if (Math.abs(v) < 10000) return brlWhole(v);
-  const thousands = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 1 }).format(v / 1000);
-  return `R$${thousands.replace(/,0$/, "")}K`;
-};
+const brlCompact = calendarAmount;
 function Amount({ hidden, children, blur = "blur-[6px]" }: { hidden: boolean; children: ReactNode; blur?: string }) {
   return (
     <span aria-hidden={hidden} className={hidden ? `select-none ${blur}` : ""}>
@@ -2299,7 +2295,7 @@ function MonthShiftLabel({ name, emoji, amount, level, onFit }: { name: string; 
     if (!box || !fullRef.current || !shortRef.current) return;
     const check = () => {
       const wide = window.matchMedia("(min-width: 640px)").matches;
-      const w = box.clientWidth - (wide ? 0 : 8);
+      const w = box.clientWidth - 8;
       const fits = (el: HTMLSpanElement | null) => !!el && el.scrollWidth <= w;
       const own = wide && fits(fullRef.current) ? 0 : !emoji || fits(shortRef.current) ? 1 : 2;
       onFit(id, own);
@@ -2318,7 +2314,7 @@ function MonthShiftLabel({ name, emoji, amount, level, onFit }: { name: string; 
   }, [name, emoji, id, onFit]);
   const probe = "pointer-events-none invisible absolute left-0 top-0 flex w-max gap-1 whitespace-nowrap font-medium leading-3";
   return (
-    <span ref={boxRef} className="relative flex min-w-0 items-center justify-center gap-1 px-1 py-1 sm:px-0">
+    <span ref={boxRef} className="relative flex min-w-0 items-center justify-center gap-1 px-1 py-1">
       <span ref={fullRef} aria-hidden="true" className={`${probe} text-[10px]`}>
         <span>{name}{emoji && ` ${emoji}`}</span>
         <span className="font-mono text-[9px]">{amount}</span>
