@@ -813,7 +813,7 @@ function Calendar({
                     ? "Marcado para atenção · botão direito remove a marcação"
                     : "Botão direito marca o dia para atenção"
               }
-              className={`min-h-16 min-w-0 overflow-hidden border-t p-1 transition-colors duration-100 sm:min-h-20 sm:p-2 ${mark === "gray" ? "bg-foreground/10 hover:bg-foreground/15" : mark === "red" ? "bg-destructive/20 hover:bg-destructive/25" : "hover:bg-surface-raised"}`}
+              className={`min-h-16 min-w-0 overflow-hidden border-t p-1 transition-colors duration-100 sm:min-h-20 sm:py-2 ${mark === "gray" ? "bg-foreground/10 hover:bg-foreground/15" : mark === "red" ? "bg-destructive/20 hover:bg-destructive/25" : "hover:bg-surface-raised"}`}
             >
               <span
                 className={`font-mono text-xs ${ds === today ? "inline-flex size-5 items-center justify-center rounded-full bg-primary font-medium text-primary-foreground" : ""}`}
@@ -2298,8 +2298,8 @@ function MonthShiftLabel({ name, emoji, amount, level, onFit }: { name: string; 
     const box = boxRef.current;
     if (!box || !fullRef.current || !shortRef.current) return;
     const check = () => {
-      const w = box.clientWidth - 8;
       const wide = window.matchMedia("(min-width: 640px)").matches;
+      const w = box.clientWidth - (wide ? 0 : 8);
       const fits = (el: HTMLSpanElement | null) => !!el && el.scrollWidth <= w;
       const own = wide && fits(fullRef.current) ? 0 : !emoji || fits(shortRef.current) ? 1 : 2;
       onFit(id, own);
@@ -2318,7 +2318,7 @@ function MonthShiftLabel({ name, emoji, amount, level, onFit }: { name: string; 
   }, [name, emoji, id, onFit]);
   const probe = "pointer-events-none invisible absolute left-0 top-0 flex w-max gap-1 whitespace-nowrap font-medium leading-3";
   return (
-    <span ref={boxRef} className="relative flex min-w-0 items-center justify-center gap-1 px-1 py-1">
+    <span ref={boxRef} className="relative flex min-w-0 items-center justify-center gap-1 px-1 py-1 sm:px-0">
       <span ref={fullRef} aria-hidden="true" className={`${probe} text-[10px]`}>
         <span>{name}{emoji && ` ${emoji}`}</span>
         <span className="font-mono text-[9px]">{amount}</span>
