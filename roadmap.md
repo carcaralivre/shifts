@@ -1,3 +1,7 @@
+# Altura do calendário mensal
+- [x] Fazer o cartão acompanhar todas as semanas ao reduzir a altura, sem cortes nem plantões fora da borda.
+- [x] Conferir encolhimento contínuo em 18 alturas, limite por conteúdo em dezembro/janeiro/fevereiro, rolagem da página e celular sem alterar dados reais.
+
 # Visão semanal
 - [x] Simplificar produção variável em todos os plantões; conferir desktop/mobile e envio sem alterar dados reais, testes e catálogo dos agentes.
 - [x] Alternância Mês/Semana no computador e painel financeiro recolhível nas duas visões.
