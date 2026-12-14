@@ -768,13 +768,10 @@ function Calendar({
 }) {
   const days = eachDayOfInterval({ start: startOfMonth(month), end: endOfMonth(month) });
   const blanks = getDay(days[0] ?? month);
-  const rowCount = Math.ceil((blanks + days.length) / 7);
   const fill = useFillHeight<HTMLDivElement>(24);
   useCalendarMid(fill);
-  const gridRef = useRef<HTMLDivElement>(null);
   const today = format(new Date(), "yyyy-MM-dd");
   const [levels, setLevels] = useState<Record<string, number>>({});
-  const [compactDays, setCompactDays] = useState<Record<string, 2 | 3>>({});
   const reportFit = useCallback((id: string, level: number | null) => {
     setLevels((prev) => {
       if ((prev[id] ?? null) === level) return prev;
@@ -785,48 +782,11 @@ function Calendar({
     });
   }, []);
   const labelLevel = Math.max(0, ...Object.values(levels));
-  useLayoutEffect(() => {
-    const grid = gridRef.current;
-    if (!grid) return;
-    const header = grid.querySelector<HTMLElement>("[data-month-header]");
-    const check = () => {
-      const cells = Array.from(grid.querySelectorAll<HTMLElement>("[data-month-day]"));
-      const next: Record<string, 2 | 3> = {};
-      if (window.matchMedia("(min-width: 768px)").matches && grid.clientHeight) {
-        cells.forEach((cell) => {
-          const ds = cell.dataset["monthDay"];
-          const probe = cell.querySelector<HTMLElement>("[data-vertical-probe]");
-          const required = probe ? probe.offsetTop + probe.offsetHeight : 0;
-          if (!ds || required <= cell.clientHeight + 1) return;
-          // Side by side on one line: keep the period emoji only when every name+emoji fits the day's width.
-          const labels = Array.from(cell.querySelectorAll<HTMLElement>("[data-vertical-probe] [data-short-probe]"));
-          const needed = labels.reduce((sum, el) => sum + ((el.scrollWidth - 8) * 8) / 9, 0) + Math.max(0, labels.length - 1) * 4;
-          next[ds] = needed <= cell.clientWidth - 16 ? 2 : 3;
-        });
-      }
-      setCompactDays((prev) => {
-        const prevKeys = Object.keys(prev);
-        const nextKeys = Object.keys(next);
-        return prevKeys.length === nextKeys.length && nextKeys.every((ds) => prev[ds] === next[ds]) ? prev : next;
-      });
-    };
-    check();
-    const observer = new ResizeObserver(check);
-    observer.observe(grid);
-    if (header) observer.observe(header);
-    grid.querySelectorAll<HTMLElement>("[data-month-day]").forEach((cell) => observer.observe(cell));
-    grid.querySelectorAll("[data-vertical-probe]").forEach((probe) => observer.observe(probe));
-    window.addEventListener("resize", check);
-    return () => {
-      observer.disconnect();
-      window.removeEventListener("resize", check);
-    };
-  }, [blanks, rowCount, shifts, hospitals, labelLevel, hideAmounts]);
   return (
-    <div ref={fill} className={`mt-4 flex flex-col rounded-xl border bg-surface p-3 sm:p-4 ${rowCount > 5 ? "md:min-h-[29rem]" : "md:min-h-[26rem]"}`}>
-      <div ref={gridRef} className={`grid min-h-0 flex-1 grid-cols-7 items-stretch ${monthRows[rowCount] ?? ""}`}>
+    <div ref={fill} className="mt-4 flex flex-col rounded-xl border bg-surface p-3 sm:p-4">
+      <div className={`grid min-h-0 flex-1 grid-cols-7 items-stretch ${monthRows[Math.ceil((blanks + days.length) / 7)] ?? ""}`}>
         {["DOM", "SEG", "TER", "QUA", "QUI", "SEX", "SÁB"].map((d) => (
-          <span key={d} data-month-header={d === "DOM" ? "" : undefined} className="py-2 text-center text-[11px] font-medium text-muted-foreground">
+          <span key={d} className="py-2 text-center text-[11px] font-medium text-muted-foreground">
             {d}
           </span>
         ))}
@@ -837,12 +797,9 @@ function Calendar({
           const ds = format(day, "yyyy-MM-dd");
           const dayShifts = shifts.filter((s) => s.shift_date === ds).sort(compareShiftStart);
           const mark = dayMarks[ds] ?? null;
-          const compactLevel = compactDays[ds];
-          const verticalCompact = compactLevel !== undefined;
           return (
             <div
               key={ds}
-              data-month-day={ds}
               onClick={() => onNewDay(ds)}
               onContextMenu={(event) => {
                 event.preventDefault();
@@ -857,19 +814,18 @@ function Calendar({
                     ? "Marcado para atenção · botão direito remove a marcação"
                     : "Botão direito marca o dia para atenção"
               }
-              className={`relative min-h-16 min-w-0 overflow-hidden border-t p-1 transition-colors duration-100 sm:min-h-20 sm:p-2 md:min-h-0 ${mark === "gray" ? "bg-foreground/10 hover:bg-foreground/15" : mark === "red" ? "bg-destructive/20 hover:bg-destructive/25" : "hover:bg-surface-raised"}`}
+              className={`min-h-16 min-w-0 overflow-hidden border-t p-1 transition-colors duration-100 sm:min-h-20 sm:p-2 ${mark === "gray" ? "bg-foreground/10 hover:bg-foreground/15" : mark === "red" ? "bg-destructive/20 hover:bg-destructive/25" : "hover:bg-surface-raised"}`}
             >
               <span
                 className={`font-mono text-xs ${ds === today ? "inline-flex size-5 items-center justify-center rounded-full bg-primary font-medium text-primary-foreground" : ""}`}
               >
                 {format(day, "d")}
               </span>
-              <div className={verticalCompact ? "mt-2 flex gap-1" : "mt-1 space-y-1"}>
+              <div className="mt-1 space-y-1">
                 {dayShifts.map((s) => {
                   const h = hospitals.find((x) => x.id === s.hospital_id);
                   const total = Number(s.base_amount) + Number(s.variable_amount);
                   const period = periodEmoji(s.shift_period);
-                  const amountText = brlCompact(total);
                   return (
                     <button
                       key={s.id}
@@ -880,27 +836,12 @@ function Calendar({
                         event.stopPropagation();
                         onEdit(s);
                       }}
-                      className={`${verticalCompact ? "min-w-0 grow" : "w-full"} cursor-pointer rounded text-foreground transition-opacity duration-100 hover:opacity-75 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-current ${s.is_pending ? "bg-destructive text-destructive-foreground" : colors[h?.color ?? "emerald"]}`}
+                      className={`w-full cursor-pointer rounded text-foreground transition-opacity duration-100 hover:opacity-75 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-current ${s.is_pending ? "bg-destructive text-destructive-foreground" : colors[h?.color ?? "emerald"]}`}
                     >
-                      <MonthShiftLabel level={compactLevel ?? labelLevel} dense={verticalCompact} name={h?.name ?? "Hospital"} emoji={period} amountText={amountText} amount={<Amount hidden={hideAmounts} blur="blur-[3px]">{amountText}</Amount>} />
+                      <MonthShiftLabel level={labelLevel} onFit={reportFit} name={h?.name ?? "Hospital"} emoji={period} amount={<Amount hidden={hideAmounts} blur="blur-[3px]">{brlCompact(total)}</Amount>} />
                     </button>
                   );
                 })}
-              </div>
-              <div aria-hidden="true" data-vertical-probe className="pointer-events-none invisible absolute left-1 right-1 top-1 sm:left-2 sm:right-2 sm:top-2">
-                <span className={`font-mono text-xs ${ds === today ? "inline-flex size-5 items-center justify-center rounded-full" : ""}`}>{format(day, "d")}</span>
-                <div className="mt-1 space-y-1 pb-1 sm:pb-2">
-                  {dayShifts.map((s) => {
-                    const h = hospitals.find((x) => x.id === s.hospital_id);
-                    const total = Number(s.base_amount) + Number(s.variable_amount);
-                    const amountText = brlCompact(total);
-                    return (
-                      <div key={s.id}>
-                        <MonthShiftLabel level={labelLevel} onFit={reportFit} name={h?.name ?? "Hospital"} emoji={periodEmoji(s.shift_period)} amountText={amountText} amount={<Amount hidden={hideAmounts} blur="blur-[3px]">{amountText}</Amount>} />
-                      </div>
-                    );
-                  })}
-                </div>
               </div>
             </div>
           );
@@ -2349,7 +2290,7 @@ function GoalLine({
 }
 
 /** Shrink order shared by every label: 0 name+emoji+amount, 1 name+amount, 2 centered name+emoji, 3 centered name. */
-function MonthShiftLabel({ name, emoji, amount, amountText, level, dense = false, onFit }: { name: string; emoji: string; amount: ReactNode; amountText: string; level: number; dense?: boolean; onFit?: (id: string, level: number | null) => void }) {
+function MonthShiftLabel({ name, emoji, amount, level, onFit }: { name: string; emoji: string; amount: ReactNode; level: number; onFit: (id: string, level: number | null) => void }) {
   const boxRef = useRef<HTMLSpanElement>(null);
   const fullRef = useRef<HTMLSpanElement>(null);
   const plainRef = useRef<HTMLSpanElement>(null);
@@ -2357,7 +2298,7 @@ function MonthShiftLabel({ name, emoji, amount, amountText, level, dense = false
   const id = useId();
   useLayoutEffect(() => {
     const box = boxRef.current;
-    if (!onFit || !box || !fullRef.current || !plainRef.current || !shortRef.current) return;
+    if (!box || !fullRef.current || !plainRef.current || !shortRef.current) return;
     const check = () => {
       const w = box.clientWidth;
       const wide = window.matchMedia("(min-width: 640px)").matches;
@@ -2374,27 +2315,26 @@ function MonthShiftLabel({ name, emoji, amount, amountText, level, dense = false
       window.removeEventListener("resize", check);
       onFit(id, null);
     };
-  }, [name, emoji, amountText, id, onFit]);
-  const nameWithEmoji = emoji ? `${name} ${emoji}` : name;
+  }, [name, emoji, id, onFit]);
   const probe = "pointer-events-none invisible absolute left-0 top-0 flex gap-1 whitespace-nowrap px-1 font-medium leading-3";
   return (
-    <span ref={boxRef} className={`relative flex min-w-0 items-center justify-center gap-1 ${dense ? "px-0 py-1" : "px-1 py-1"}`}>
+    <span ref={boxRef} className="relative flex min-w-0 items-center justify-center gap-1 px-1 py-1">
       <span ref={fullRef} aria-hidden="true" className={`${probe} text-[10px]`}>
-        <span>{nameWithEmoji}</span>
+        <span>{name}{emoji && ` ${emoji}`}</span>
         <span className="font-mono text-[9px]">{amount}</span>
       </span>
       <span ref={plainRef} aria-hidden="true" className={`${probe} text-[10px]`}>
         <span>{name}</span>
         <span className="font-mono text-[9px]">{amount}</span>
       </span>
-      <span ref={shortRef} data-short-probe aria-hidden="true" className={`${probe} text-[9px]`}>{nameWithEmoji}</span>
+      <span ref={shortRef} aria-hidden="true" className={`${probe} text-[9px]`}>{name}{emoji && ` ${emoji}`}</span>
       {level <= 1 ? (
         <>
-          <span className="min-w-0 flex-1 whitespace-nowrap text-left text-[10px] font-medium leading-3">{level === 0 ? nameWithEmoji : name}</span>
+          <span className="min-w-0 flex-1 whitespace-nowrap text-left text-[10px] font-medium leading-3">{name}{level === 0 && emoji && ` ${emoji}`}</span>
           <span className="shrink-0 font-mono text-[9px] leading-3">{amount}</span>
         </>
       ) : (
-        <span className={dense ? "min-w-0 truncate text-center text-[8px] font-medium leading-3" : "min-w-0 text-center text-[9px] font-medium leading-3 [overflow-wrap:anywhere]"}>{level === 2 ? nameWithEmoji : name}</span>
+        <span className="min-w-0 text-center text-[9px] font-medium leading-3 [overflow-wrap:anywhere]">{name}{level === 2 && emoji && ` ${emoji}`}</span>
       )}
     </span>
   );
