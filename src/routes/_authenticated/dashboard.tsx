@@ -736,12 +736,6 @@ const monthRows: Record<number, string> = {
   5: "md:grid-rows-[auto_repeat(5,auto)]",
   6: "md:grid-rows-[auto_repeat(6,auto)]",
 };
-const compactDayColumns: Record<number, string> = {
-  1: "grid-cols-1",
-  2: "grid-cols-2",
-  3: "grid-cols-2",
-  4: "grid-cols-2",
-};
 function CalendarLoading() {
   const fill = useFillHeight<HTMLDivElement>(24);
   return (
@@ -802,7 +796,7 @@ function Calendar({
         cells.forEach((cell) => {
           const ds = cell.dataset["monthDay"];
           const probe = cell.querySelector<HTMLElement>("[data-vertical-probe]");
-          const required = Math.max(probe?.offsetHeight ?? 0, parseFloat(getComputedStyle(cell).minHeight) || 0);
+          const required = probe ? probe.offsetTop + probe.offsetHeight : 0;
           if (ds && required > cell.clientHeight + 1) next[ds] = true;
         });
       }
@@ -825,7 +819,7 @@ function Calendar({
     };
   }, [blanks, rowCount, shifts, hospitals, labelLevel, hideAmounts]);
   return (
-    <div ref={fill} className="mt-4 flex flex-col rounded-xl border bg-surface p-3 sm:p-4">
+    <div ref={fill} className="mt-4 flex flex-col rounded-xl border bg-surface p-3 sm:p-4 md:min-h-[26rem]">
       <div ref={gridRef} className={`grid min-h-0 flex-1 grid-cols-7 items-stretch ${monthRows[rowCount] ?? ""}`}>
         {["DOM", "SEG", "TER", "QUA", "QUI", "SEX", "SÁB"].map((d) => (
           <span key={d} data-month-header={d === "DOM" ? "" : undefined} className="py-2 text-center text-[11px] font-medium text-muted-foreground">
@@ -858,14 +852,14 @@ function Calendar({
                     ? "Marcado para atenção · botão direito remove a marcação"
                     : "Botão direito marca o dia para atenção"
               }
-              className={`relative min-h-16 min-w-0 overflow-hidden border-t p-1 transition-colors duration-100 sm:min-h-20 sm:p-2 ${mark === "gray" ? "bg-foreground/10 hover:bg-foreground/15" : mark === "red" ? "bg-destructive/20 hover:bg-destructive/25" : "hover:bg-surface-raised"}`}
+              className={`relative min-h-16 min-w-0 overflow-hidden border-t p-1 transition-colors duration-100 sm:min-h-20 sm:p-2 md:min-h-0 ${mark === "gray" ? "bg-foreground/10 hover:bg-foreground/15" : mark === "red" ? "bg-destructive/20 hover:bg-destructive/25" : "hover:bg-surface-raised"}`}
             >
               <span
                 className={`font-mono text-xs ${ds === today ? "inline-flex size-5 items-center justify-center rounded-full bg-primary font-medium text-primary-foreground" : ""}`}
               >
                 {format(day, "d")}
               </span>
-              <div className={verticalCompact ? `mt-1 grid gap-1 ${compactDayColumns[dayShifts.length] ?? "grid-cols-3"}` : "mt-1 space-y-1"}>
+              <div className={verticalCompact ? "-mx-1 mt-1 flex flex-wrap gap-0.5" : "mt-1 space-y-1"}>
                 {dayShifts.map((s) => {
                   const h = hospitals.find((x) => x.id === s.hospital_id);
                   const total = Number(s.base_amount) + Number(s.variable_amount);
@@ -881,9 +875,9 @@ function Calendar({
                         event.stopPropagation();
                         onEdit(s);
                       }}
-                      className={`${verticalCompact ? "min-w-0" : "w-full"} cursor-pointer rounded text-foreground transition-opacity duration-100 hover:opacity-75 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-current ${s.is_pending ? "bg-destructive text-destructive-foreground" : colors[h?.color ?? "emerald"]}`}
+                      className={`${verticalCompact ? "min-w-0 max-w-full grow" : "w-full"} cursor-pointer rounded text-foreground transition-opacity duration-100 hover:opacity-75 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-current ${s.is_pending ? "bg-destructive text-destructive-foreground" : colors[h?.color ?? "emerald"]}`}
                     >
-                      <MonthShiftLabel level={verticalCompact ? 3 : labelLevel} dense={verticalCompact} name={h?.name ?? "Hospital"} emoji={period} amountText={amountText} amount={<Amount hidden={hideAmounts} blur="blur-[3px]">{amountText}</Amount>} />
+                      <MonthShiftLabel level={verticalCompact ? 2 : labelLevel} dense={verticalCompact} name={h?.name ?? "Hospital"} emoji={period} amountText={amountText} amount={<Amount hidden={hideAmounts} blur="blur-[3px]">{amountText}</Amount>} />
                     </button>
                   );
                 })}
@@ -2379,7 +2373,7 @@ function MonthShiftLabel({ name, emoji, amount, amountText, level, dense = false
   const nameWithEmoji = emoji ? `${name} ${emoji}` : name;
   const probe = "pointer-events-none invisible absolute left-0 top-0 flex gap-1 whitespace-nowrap px-1 font-medium leading-3";
   return (
-    <span ref={boxRef} className={`relative flex min-w-0 items-center justify-center gap-1 ${dense ? "px-0 py-0.5" : "px-1 py-1"}`}>
+    <span ref={boxRef} className={`relative flex min-w-0 items-center justify-center gap-1 ${dense ? "px-0 py-1" : "px-1 py-1"}`}>
       <span ref={fullRef} aria-hidden="true" className={`${probe} text-[10px]`}>
         <span>{nameWithEmoji}</span>
         <span className="font-mono text-[9px]">{amount}</span>
