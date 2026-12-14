@@ -774,7 +774,7 @@ function Calendar({
   const gridRef = useRef<HTMLDivElement>(null);
   const today = format(new Date(), "yyyy-MM-dd");
   const [levels, setLevels] = useState<Record<string, number>>({});
-  const [compactDays, setCompactDays] = useState<Record<string, true>>({});
+  const [compactDays, setCompactDays] = useState<Record<string, 2 | 3>>({});
   const reportFit = useCallback((id: string, level: number | null) => {
     setLevels((prev) => {
       if ((prev[id] ?? null) === level) return prev;
@@ -791,19 +791,23 @@ function Calendar({
     const header = grid.querySelector<HTMLElement>("[data-month-header]");
     const check = () => {
       const cells = Array.from(grid.querySelectorAll<HTMLElement>("[data-month-day]"));
-      const next: Record<string, true> = {};
+      const next: Record<string, 2 | 3> = {};
       if (window.matchMedia("(min-width: 768px)").matches && grid.clientHeight) {
         cells.forEach((cell) => {
           const ds = cell.dataset["monthDay"];
           const probe = cell.querySelector<HTMLElement>("[data-vertical-probe]");
           const required = probe ? probe.offsetTop + probe.offsetHeight : 0;
-          if (ds && required > cell.clientHeight + 1) next[ds] = true;
+          if (!ds || required <= cell.clientHeight + 1) return;
+          // Side by side on one line: keep the period emoji only when every name+emoji fits the day's width.
+          const labels = Array.from(cell.querySelectorAll<HTMLElement>("[data-vertical-probe] [data-short-probe]"));
+          const needed = labels.reduce((sum, el) => sum + ((el.scrollWidth - 8) * 8) / 9, 0) + Math.max(0, labels.length - 1) * 2;
+          next[ds] = needed <= cell.clientWidth - 8 ? 2 : 3;
         });
       }
       setCompactDays((prev) => {
         const prevKeys = Object.keys(prev);
         const nextKeys = Object.keys(next);
-        return prevKeys.length === nextKeys.length && nextKeys.every((ds) => prev[ds]) ? prev : next;
+        return prevKeys.length === nextKeys.length && nextKeys.every((ds) => prev[ds] === next[ds]) ? prev : next;
       });
     };
     check();
@@ -833,7 +837,8 @@ function Calendar({
           const ds = format(day, "yyyy-MM-dd");
           const dayShifts = shifts.filter((s) => s.shift_date === ds).sort(compareShiftStart);
           const mark = dayMarks[ds] ?? null;
-          const verticalCompact = compactDays[ds] ?? false;
+          const compactLevel = compactDays[ds];
+          const verticalCompact = compactLevel !== undefined;
           return (
             <div
               key={ds}
@@ -859,7 +864,7 @@ function Calendar({
               >
                 {format(day, "d")}
               </span>
-              <div className={verticalCompact ? "-mx-1 mt-1 flex flex-wrap gap-0.5" : "mt-1 space-y-1"}>
+              <div className={verticalCompact ? "-mx-1 mt-1 flex gap-0.5" : "mt-1 space-y-1"}>
                 {dayShifts.map((s) => {
                   const h = hospitals.find((x) => x.id === s.hospital_id);
                   const total = Number(s.base_amount) + Number(s.variable_amount);
@@ -875,9 +880,9 @@ function Calendar({
                         event.stopPropagation();
                         onEdit(s);
                       }}
-                      className={`${verticalCompact ? "min-w-0 max-w-full grow" : "w-full"} cursor-pointer rounded text-foreground transition-opacity duration-100 hover:opacity-75 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-current ${s.is_pending ? "bg-destructive text-destructive-foreground" : colors[h?.color ?? "emerald"]}`}
+                      className={`${verticalCompact ? "min-w-0 grow" : "w-full"} cursor-pointer rounded text-foreground transition-opacity duration-100 hover:opacity-75 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-current ${s.is_pending ? "bg-destructive text-destructive-foreground" : colors[h?.color ?? "emerald"]}`}
                     >
-                      <MonthShiftLabel level={verticalCompact ? 2 : labelLevel} dense={verticalCompact} name={h?.name ?? "Hospital"} emoji={period} amountText={amountText} amount={<Amount hidden={hideAmounts} blur="blur-[3px]">{amountText}</Amount>} />
+                      <MonthShiftLabel level={compactLevel ?? labelLevel} dense={verticalCompact} name={h?.name ?? "Hospital"} emoji={period} amountText={amountText} amount={<Amount hidden={hideAmounts} blur="blur-[3px]">{amountText}</Amount>} />
                     </button>
                   );
                 })}
@@ -2382,7 +2387,7 @@ function MonthShiftLabel({ name, emoji, amount, amountText, level, dense = false
         <span>{name}</span>
         <span className="font-mono text-[9px]">{amount}</span>
       </span>
-      <span ref={shortRef} aria-hidden="true" className={`${probe} text-[9px]`}>{nameWithEmoji}</span>
+      <span ref={shortRef} data-short-probe aria-hidden="true" className={`${probe} text-[9px]`}>{nameWithEmoji}</span>
       {level <= 1 ? (
         <>
           <span className="min-w-0 flex-1 whitespace-nowrap text-left text-[10px] font-medium leading-3">{level === 0 ? nameWithEmoji : name}</span>
