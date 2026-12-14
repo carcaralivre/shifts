@@ -2288,26 +2288,27 @@ function GoalLine({
   );
 }
 
-/** Shrink order shared by every label: 0 name+emoji+amount, 1 name+amount, 2 centered name+emoji, 3 centered name. */
+/** Shared shrink order: full label, centered name+emoji, then centered name. Mobile omits amounts. */
 function MonthShiftLabel({ name, emoji, amount, level, onFit }: { name: string; emoji: string; amount: ReactNode; level: number; onFit: (id: string, level: number | null) => void }) {
   const boxRef = useRef<HTMLSpanElement>(null);
   const fullRef = useRef<HTMLSpanElement>(null);
-  const plainRef = useRef<HTMLSpanElement>(null);
   const shortRef = useRef<HTMLSpanElement>(null);
   const id = useId();
   useLayoutEffect(() => {
     const box = boxRef.current;
-    if (!box || !fullRef.current || !plainRef.current || !shortRef.current) return;
+    if (!box || !fullRef.current || !shortRef.current) return;
     const check = () => {
-      const w = box.clientWidth;
+      const w = box.clientWidth - 8;
       const wide = window.matchMedia("(min-width: 640px)").matches;
       const fits = (el: HTMLSpanElement | null) => !!el && el.scrollWidth <= w;
-      const own = wide && fits(fullRef.current) ? 0 : wide && fits(plainRef.current) ? 1 : !emoji || fits(shortRef.current) ? 2 : 3;
+      const own = wide && fits(fullRef.current) ? 0 : !emoji || fits(shortRef.current) ? 1 : 2;
       onFit(id, own);
     };
     check();
     const observer = new ResizeObserver(check);
     observer.observe(box);
+    observer.observe(fullRef.current);
+    observer.observe(shortRef.current);
     window.addEventListener("resize", check);
     return () => {
       observer.disconnect();
@@ -2315,25 +2316,21 @@ function MonthShiftLabel({ name, emoji, amount, level, onFit }: { name: string; 
       onFit(id, null);
     };
   }, [name, emoji, id, onFit]);
-  const probe = "pointer-events-none invisible absolute left-0 top-0 flex gap-1 whitespace-nowrap px-1 font-medium leading-3";
+  const probe = "pointer-events-none invisible absolute left-0 top-0 flex w-max gap-1 whitespace-nowrap font-medium leading-3";
   return (
     <span ref={boxRef} className="relative flex min-w-0 items-center justify-center gap-1 px-1 py-1">
       <span ref={fullRef} aria-hidden="true" className={`${probe} text-[10px]`}>
         <span>{name}{emoji && ` ${emoji}`}</span>
         <span className="font-mono text-[9px]">{amount}</span>
       </span>
-      <span ref={plainRef} aria-hidden="true" className={`${probe} text-[10px]`}>
-        <span>{name}</span>
-        <span className="font-mono text-[9px]">{amount}</span>
-      </span>
       <span ref={shortRef} aria-hidden="true" className={`${probe} text-[9px]`}>{name}{emoji && ` ${emoji}`}</span>
-      {level <= 1 ? (
+      {level === 0 ? (
         <>
-          <span className="min-w-0 flex-1 whitespace-nowrap text-left text-[10px] font-medium leading-3">{name}{level === 0 && emoji && ` ${emoji}`}</span>
+          <span className="min-w-0 flex-1 whitespace-nowrap text-left text-[10px] font-medium leading-3">{name}{emoji && ` ${emoji}`}</span>
           <span className="shrink-0 font-mono text-[9px] leading-3">{amount}</span>
         </>
       ) : (
-        <span className="min-w-0 text-center text-[9px] font-medium leading-3 [overflow-wrap:anywhere]">{name}{level === 2 && emoji && ` ${emoji}`}</span>
+        <span className="min-w-0 text-center text-[9px] font-medium leading-3 [overflow-wrap:anywhere]">{name}{level === 1 && emoji && ` ${emoji}`}</span>
       )}
     </span>
   );
