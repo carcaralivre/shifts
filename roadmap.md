@@ -1,3 +1,6 @@
+# Calendário mensal com pouca altura
+- [x] Colocar os plantões lado a lado, somente com o hospital, quando as células não couberem verticalmente; conferir sem rolagem.
+
 # Consistência dos diálogos
 - [x] Alinhar o ícone nativo das datas no Chromium.
 - [x] Padronizar o botão Excluir e a confirmação no celular.
