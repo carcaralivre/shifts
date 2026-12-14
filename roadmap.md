@@ -1,4 +1,5 @@
 # Calendário mensal com pouca altura
+- [x] Compactar somente as células que cortam plantões, preservando conteúdo e altura dos demais dias; conferir no computador e tablet.
 - [x] Colocar os plantões lado a lado, somente com o hospital, quando as células não couberem verticalmente; conferir sem rolagem.
 
 # Consistência dos diálogos

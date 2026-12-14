@@ -780,7 +780,7 @@ function Calendar({
   const gridRef = useRef<HTMLDivElement>(null);
   const today = format(new Date(), "yyyy-MM-dd");
   const [levels, setLevels] = useState<Record<string, number>>({});
-  const [verticalCompact, setVerticalCompact] = useState(false);
+  const [compactDays, setCompactDays] = useState<Record<string, true>>({});
   const reportFit = useCallback((id: string, level: number | null) => {
     setLevels((prev) => {
       if ((prev[id] ?? null) === level) return prev;
@@ -796,30 +796,27 @@ function Calendar({
     if (!grid) return;
     const header = grid.querySelector<HTMLElement>("[data-month-header]");
     const check = () => {
-      if (!window.matchMedia("(min-width: 768px)").matches) {
-        setVerticalCompact(false);
-        return;
-      }
       const cells = Array.from(grid.querySelectorAll<HTMLElement>("[data-month-day]"));
-      if (!cells.length || !grid.clientHeight) {
-        setVerticalCompact(false);
-        return;
+      const next: Record<string, true> = {};
+      if (window.matchMedia("(min-width: 768px)").matches && grid.clientHeight) {
+        cells.forEach((cell) => {
+          const ds = cell.dataset["monthDay"];
+          const probe = cell.querySelector<HTMLElement>("[data-vertical-probe]");
+          const required = Math.max(probe?.offsetHeight ?? 0, parseFloat(getComputedStyle(cell).minHeight) || 0);
+          if (ds && required > cell.clientHeight + 1) next[ds] = true;
+        });
       }
-      const minHeight = Math.max(0, ...cells.map((cell) => parseFloat(getComputedStyle(cell).minHeight) || 0));
-      const requiredRows = Array.from({ length: rowCount }, () => minHeight);
-      cells.forEach((cell, index) => {
-        const probe = cell.querySelector<HTMLElement>("[data-vertical-probe]");
-        const required = Math.max(probe?.offsetHeight ?? 0, parseFloat(getComputedStyle(cell).minHeight) || 0);
-        const row = Math.floor((blanks + index) / 7);
-        requiredRows[row] = Math.max(requiredRows[row] ?? minHeight, required);
+      setCompactDays((prev) => {
+        const prevKeys = Object.keys(prev);
+        const nextKeys = Object.keys(next);
+        return prevKeys.length === nextKeys.length && nextKeys.every((ds) => prev[ds]) ? prev : next;
       });
-      const requiredHeight = (header?.offsetHeight ?? 0) + requiredRows.reduce((sum, height) => sum + height, 0);
-      setVerticalCompact(requiredHeight > grid.clientHeight + 1);
     };
     check();
     const observer = new ResizeObserver(check);
     observer.observe(grid);
     if (header) observer.observe(header);
+    grid.querySelectorAll<HTMLElement>("[data-month-day]").forEach((cell) => observer.observe(cell));
     grid.querySelectorAll("[data-vertical-probe]").forEach((probe) => observer.observe(probe));
     window.addEventListener("resize", check);
     return () => {
@@ -842,10 +839,11 @@ function Calendar({
           const ds = format(day, "yyyy-MM-dd");
           const dayShifts = shifts.filter((s) => s.shift_date === ds).sort(compareShiftStart);
           const mark = dayMarks[ds] ?? null;
+          const verticalCompact = compactDays[ds] ?? false;
           return (
             <div
               key={ds}
-              data-month-day
+              data-month-day={ds}
               onClick={() => onNewDay(ds)}
               onContextMenu={(event) => {
                 event.preventDefault();
