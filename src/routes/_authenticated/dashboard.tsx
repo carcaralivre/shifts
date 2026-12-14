@@ -763,7 +763,7 @@ function Calendar({
 }) {
   const days = eachDayOfInterval({ start: startOfMonth(month), end: endOfMonth(month) });
   const blanks = getDay(days[0] ?? month);
-  const fill = useFillHeight<HTMLDivElement>(24);
+  const fill = useFillHeight<HTMLDivElement>(24, "minHeight");
   useCalendarMid(fill);
   const today = format(new Date(), "yyyy-MM-dd");
   const [levels, setLevels] = useState<Record<string, number>>({});
@@ -779,7 +779,7 @@ function Calendar({
   const labelLevel = Math.max(0, ...Object.values(levels));
   return (
     <div ref={fill} className="mt-4 flex flex-col rounded-xl border bg-surface p-3 sm:p-4">
-      <div className={`grid min-h-0 flex-1 grid-cols-7 items-stretch ${monthRows[Math.ceil((blanks + days.length) / 7)] ?? ""}`}>
+      <div className={`grid flex-1 grid-cols-7 items-stretch ${monthRows[Math.ceil((blanks + days.length) / 7)] ?? ""}`}>
         {["DOM", "SEG", "TER", "QUA", "QUI", "SEX", "SÁB"].map((d) => (
           <span key={d} className="py-2 text-center text-[11px] font-medium text-muted-foreground">
             {d}
@@ -809,7 +809,7 @@ function Calendar({
                     ? "Marcado para atenção · botão direito remove a marcação"
                     : "Botão direito marca o dia para atenção"
               }
-              className={`min-h-16 min-w-0 overflow-hidden border-t p-1 transition-colors duration-100 sm:min-h-20 sm:py-2 ${mark === "gray" ? "bg-foreground/10 hover:bg-foreground/15" : mark === "red" ? "bg-destructive/20 hover:bg-destructive/25" : "hover:bg-surface-raised"}`}
+              className={`min-h-16 min-w-0 overflow-hidden border-t p-1 transition-colors duration-100 sm:min-h-20 sm:py-2 md:min-h-max ${mark === "gray" ? "bg-foreground/10 hover:bg-foreground/15" : mark === "red" ? "bg-destructive/20 hover:bg-destructive/25" : "hover:bg-surface-raised"}`}
             >
               <span
                 className={`font-mono text-xs ${ds === today ? "inline-flex size-5 items-center justify-center rounded-full bg-primary font-medium text-primary-foreground" : ""}`}
