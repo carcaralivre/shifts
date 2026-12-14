@@ -823,7 +823,7 @@ function Calendar({
     };
   }, [blanks, rowCount, shifts, hospitals, labelLevel, hideAmounts]);
   return (
-    <div ref={fill} className="mt-4 flex flex-col rounded-xl border bg-surface p-3 sm:p-4 md:min-h-[26rem]">
+    <div ref={fill} className={`mt-4 flex flex-col rounded-xl border bg-surface p-3 sm:p-4 ${rowCount > 5 ? "md:min-h-[29rem]" : "md:min-h-[26rem]"}`}>
       <div ref={gridRef} className={`grid min-h-0 flex-1 grid-cols-7 items-stretch ${monthRows[rowCount] ?? ""}`}>
         {["DOM", "SEG", "TER", "QUA", "QUI", "SEX", "SÁB"].map((d) => (
           <span key={d} data-month-header={d === "DOM" ? "" : undefined} className="py-2 text-center text-[11px] font-medium text-muted-foreground">
