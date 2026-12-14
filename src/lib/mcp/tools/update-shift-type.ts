@@ -12,7 +12,6 @@ export default defineTool({
     hospital_id: z.string().uuid().optional().describe("Novo hospital ativo."),
     name: z.string().trim().min(1).max(100).optional(),
     base_amount: z.number().nonnegative().optional(),
-    has_variable: z.boolean().optional(),
     hours: z.number().positive().max(48).nullable().optional(),
     start_time: timeValue.nullable().optional(),
     archived: z.boolean().optional().describe("Arquivar não altera nem exclui o histórico de plantões."),
@@ -30,11 +29,11 @@ export default defineTool({
     if (a.hospital_id !== undefined) patch["hospital_id"] = a.hospital_id;
     if (a.name !== undefined) patch["name"] = a.name;
     if (a.base_amount !== undefined) patch["base_amount"] = a.base_amount;
-    if (a.has_variable !== undefined) patch["has_variable"] = a.has_variable;
     if (a.hours !== undefined) patch["hours"] = a.hours;
     if (a.start_time !== undefined) patch["start_time"] = a.start_time;
     if (a.archived !== undefined) patch["archived"] = a.archived;
     if (!Object.keys(patch).length) return { content: [{ type: "text", text: "Nada para alterar." }], isError: true };
+    patch["has_variable"] = true;
 
     const { data, error } = await db.from("shift_types").update(patch).eq("id", a.id).select("id");
     if (error) return { content: [{ type: "text", text: error.message }], isError: true };

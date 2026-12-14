@@ -8,6 +8,7 @@ import { createPortal } from "react-dom";
 import { useAmountVisibility } from "@/hooks/use-amount-visibility";
 import { weekOfYear, type ScheduleChange } from "@/lib/weekly-schedule";
 import { compareShiftStart } from "@/lib/monthly-schedule";
+import { variableAmount } from "@/lib/shift-amount";
 import { nextDayMark } from "@/lib/day-marks";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -1066,7 +1067,7 @@ function SettingsView({
                         {hospitals.find((h) => h.id === t.hospital_id)?.name ?? "Hospital não definido"}
                       </p>
                       <p className="mt-1 font-mono text-xs text-muted-foreground">
-                        {brl(Number(t.base_amount))} {t.has_variable ? "+ produção" : ""}
+                        {brl(Number(t.base_amount))}
                       </p>
                     </div>
                     <div className="flex">
@@ -1224,7 +1225,7 @@ function ShiftDialog({
       hospital_id: hospitalId,
       shift_type_id: typeId,
       base_amount: Number(f.get("base") || selectedType.base_amount || 0),
-      variable_amount: selectedType.has_variable ? Number(f.get("variable") || 0) : 0,
+      variable_amount: variableAmount(f.get("variable")),
       notes: String(f.get("notes") || "") || null,
       shift_period: shiftPeriod as ShiftPeriod,
       start_time: shownTimes.start,
@@ -1446,8 +1447,7 @@ function ShiftDialog({
                 disabled={saving}
               />
             </Field>
-            {selectedType?.has_variable && (
-              <Field label="Produção variável">
+            <Field label="Produção variável">
                 <Input
                   key={`variable-${shift?.id ?? "new"}-${typeId}`}
                   name="variable"
@@ -1457,8 +1457,7 @@ function ShiftDialog({
                   defaultValue={shift && shift.shift_type_id === typeId ? shift.variable_amount : 0}
                   disabled={saving}
                 />
-              </Field>
-            )}
+            </Field>
           </div>
           <Field label="Observações">
             <Input name="notes" defaultValue={shift?.notes ?? ""} disabled={saving} />
@@ -1610,13 +1609,11 @@ function TypeDialog({
   hospitals: Hospital[];
   onSaved: () => Promise<unknown>;
 }) {
-  const [variable, setVariable] = useState(false);
   const [hospitalId, setHospitalId] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   useEffect(() => {
     if (open) {
-      setVariable(value?.has_variable ?? false);
       setHospitalId(value?.hospital_id ?? hospitals.find((h) => !h.archived)?.id ?? "");
       setSaving(false);
       setError("");
@@ -1654,7 +1651,7 @@ function TypeDialog({
     setSaving(true);
     setError("");
     try {
-      const payload = { hospital_id: hospitalId, name, base_amount: baseAmount, has_variable: variable, hours, start_time: startTime };
+      const payload = { hospital_id: hospitalId, name, base_amount: baseAmount, hours, start_time: startTime };
       await saveShiftType(value ? { ...payload, id: value.id } : payload);
       await onSaved();
       onOpenChange(false);
@@ -1718,15 +1715,6 @@ function TypeDialog({
             <Input name="start_time" type="time" defaultValue={value?.start_time ?? ""} disabled={saving} />
             <p className="text-xs text-muted-foreground">Se preenchido, vale para todo plantão deste tipo, de dia ou de noite.</p>
           </Field>
-          <div className="flex items-center justify-between rounded-lg border bg-surface p-3">
-            <div>
-              <Label htmlFor="variable">Produção variável</Label>
-              <p className="mt-1 text-xs text-muted-foreground">
-                Permite informar um valor adicional somente neste tipo.
-              </p>
-            </div>
-            <Switch id="variable" checked={variable} onCheckedChange={setVariable} disabled={saving} />
-          </div>
           {error && (
             <p
               role="alert"

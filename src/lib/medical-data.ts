@@ -28,9 +28,9 @@ export async function saveHospital(value: Omit<Hospital, "id" | "archived"> & { 
   const result = value.id ? await supabase.from("hospitals").update(payload).eq("id", value.id) : await supabase.from("hospitals").insert(payload);
   if (result.error) throw result.error;
 }
-export async function saveShiftType(value: Omit<ShiftType, "id" | "archived"> & { id?: string }) {
+export async function saveShiftType(value: Omit<ShiftType, "id" | "archived" | "has_variable"> & { id?: string }) {
   const uid = await userId();
-  const payload = { user_id: uid, hospital_id: value.hospital_id, name: value.name, base_amount: value.base_amount, has_variable: value.has_variable, hours: value.hours, start_time: value.start_time };
+  const payload = { user_id: uid, hospital_id: value.hospital_id, name: value.name, base_amount: value.base_amount, has_variable: true, hours: value.hours, start_time: value.start_time };
   const result = value.id ? await supabase.from("shift_types").update(payload).eq("id", value.id) : await supabase.from("shift_types").insert(payload);
   if (result.error) throw result.error;
 }

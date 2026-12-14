@@ -16,7 +16,7 @@ export default defineTool({
     start_time: time.optional(),
     end_time: time.optional(),
     base_amount: z.number().nonnegative().optional(),
-    variable_amount: z.number().nonnegative().optional(),
+    variable_amount: z.number().nonnegative().optional().describe("Produção variável disponível em qualquer plantão; omitir mantém o valor salvo."),
     notes: z.string().max(500).optional(),
     pending: z.boolean().optional(),
   },

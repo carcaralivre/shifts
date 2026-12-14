@@ -15,7 +15,7 @@ export default defineTool({
     start_time: time.optional().describe("Início HH:MM (São Paulo)."),
     end_time: time.optional().describe("Fim HH:MM (São Paulo)."),
     base_amount: z.number().nonnegative().optional().describe("Valor base; padrão do tipo."),
-    variable_amount: z.number().nonnegative().optional().describe("Valor variável de produção."),
+    variable_amount: z.number().nonnegative().optional().describe("Produção variável disponível em qualquer plantão; zero quando omitida."),
     notes: z.string().max(500).optional(),
     pending: z.boolean().optional().describe("Marcar como pendente (🚨)."),
   },

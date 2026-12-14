@@ -11,7 +11,6 @@ export default defineTool({
     hospital_id: z.string().uuid(),
     name: z.string().trim().min(1).max(100),
     base_amount: z.number().nonnegative(),
-    has_variable: z.boolean().default(false).describe("Se o tipo costuma ter valor variável de produção."),
     hours: z.number().positive().max(48).nullable().optional().describe("Duração em horas; null ou omitido para duração não definida."),
     start_time: timeValue.nullable().optional().describe("Horário inicial padrão HH:MM; tem prioridade sobre o cálculo pela duração."),
   },
@@ -27,7 +26,7 @@ export default defineTool({
       hospital_id: a.hospital_id,
       name: a.name,
       base_amount: a.base_amount,
-      has_variable: a.has_variable,
+      has_variable: true,
       hours: a.hours ?? null,
       start_time: a.start_time ?? null,
     }).select("id").single();

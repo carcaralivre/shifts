@@ -31,7 +31,7 @@ export default defineTool({
       hospital_id: x.hospital_id,
       name: x.name,
       base_amount: Number(x.base_amount),
-      has_variable: x.has_variable,
+      has_variable: true,
       hours: x.hours == null ? null : Number(x.hours),
       start_time: x.start_time,
       archived: x.archived,

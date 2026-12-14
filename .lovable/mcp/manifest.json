@@ -124,7 +124,7 @@
               "minimum": 0
             },
             "variable_amount": {
-              "description": "Valor variável de produção.",
+              "description": "Produção variável disponível em qualquer plantão; zero quando omitida.",
               "type": "number",
               "minimum": 0
             },
@@ -199,6 +199,7 @@
               "minimum": 0
             },
             "variable_amount": {
+              "description": "Produção variável disponível em qualquer plantão; omitir mantém o valor salvo.",
               "type": "number",
               "minimum": 0
             },
@@ -392,11 +393,6 @@
               "type": "number",
               "minimum": 0
             },
-            "has_variable": {
-              "default": false,
-              "description": "Se o tipo costuma ter valor variável de produção.",
-              "type": "boolean"
-            },
             "hours": {
               "description": "Duração em horas; null ou omitido para duração não definida.",
               "anyOf": [
@@ -465,9 +461,6 @@
             "base_amount": {
               "type": "number",
               "minimum": 0
-            },
-            "has_variable": {
-              "type": "boolean"
             },
             "hours": {
               "anyOf": [
