@@ -35,9 +35,24 @@ describe("weekly schedule", () => {
   it("não permite duração acima de um dia que o horário próprio não pode representar", () => {
     expect(() => scheduleChange(new Date("2026-12-04T19:00:00Z"), new Date("2026-12-06T07:00:00Z"), false)).toThrow();
   });
-  it("numer a semana dom–sáb dentro do ano", () => {
-    expect(weekOfYear(new Date("2026-11-29T00:00:00Z"))).toBe(49);
-    expect(weekOfYear(new Date("2026-01-04T00:00:00Z"))).toBe(2);
-    expect(weekOfYear(new Date("2026-12-27T00:00:00Z"))).toBe(53);
+  it("numera a semana dom–sáb pelo ano que contém a maioria dos dias", () => {
+    expect(weekOfYear(new Date(2026, 0, 4))).toBe(1);
+    expect(weekOfYear(new Date(2026, 10, 29))).toBe(48);
+  });
+  it("não pula nem repete semana na virada do ano", () => {
+    expect(weekOfYear(new Date(2026, 11, 20))).toBe(51);
+    expect(weekOfYear(new Date(2026, 11, 27))).toBe(52);
+    expect(weekOfYear(new Date(2027, 0, 3))).toBe(1);
+    expect(weekOfYear(new Date(2027, 0, 10))).toBe(2);
+  });
+  it("numera cada semana em sequência por dez anos", () => {
+    let week = new Date(2025, 0, 5);
+    let previous = weekOfYear(week);
+    for (let i = 0; i < 530; i++) {
+      week = new Date(week.getFullYear(), week.getMonth(), week.getDate() + 7);
+      const current = weekOfYear(week);
+      expect(current === previous + 1 || (current === 1 && previous >= 52)).toBe(true);
+      previous = current;
+    }
   });
 });
